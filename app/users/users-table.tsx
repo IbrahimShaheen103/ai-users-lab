@@ -22,7 +22,7 @@ export function UsersTable({ users }: UsersTableProps) {
         </thead>
         <tbody>
           {users.map((user) => (
-            <tr key={user.id} className="border-t border-foreground/15">
+            <tr key={user.id} className="border-t border-foreground/15 even:bg-foreground/3">
               <th scope="row" className="px-4 py-3 font-medium">{user.name}</th>
               <td className="px-4 py-3 whitespace-nowrap">{user.email}</td>
               <td className="px-4 py-3">{user.company.name}</td>

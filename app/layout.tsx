@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PrimaryNav } from "./primary-nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,11 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-foreground/15">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-4">
             <span className="font-semibold">AI Users Lab</span>
-            <nav aria-label="Primary" className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link href="/">Home</Link>
-              <Link href="/about">About</Link>
-              <Link href="/users">Users</Link>
-            </nav>
+            <PrimaryNav />
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12 sm:py-16">
