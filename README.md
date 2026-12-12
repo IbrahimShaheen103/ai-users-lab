@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Users Lab
 
-## Getting Started
+A small Next.js app built to practice **multi-agent software delivery with Codex**. The app is intentionally simple: the focus is how agents plan work, hand it off, and verify the result in a browser. The app itself does not call a model or require an AI API key.
 
-First, run the development server:
+## What the app does
+
+- **Home** (`/`) and **About** (`/about`) are static pages with a shared header, navigation, and footer.
+- **Users** (`/users`) shows names, email addresses, and companies from [DummyJSON](https://dummyjson.com/docs/users), with separate loading, empty, and error states.
+- The Users route keeps [fetching and response mapping](app/users/get-users.ts) separate from [table rendering](app/users/users-table.tsx). On narrow screens, the table can scroll inside its own container without making the whole page scroll sideways.
+
+**Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint.
+
+## Run locally
+
+With Node.js and npm installed, run these commands from the repository root:
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The Users page needs network access to `dummyjson.com`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How the agents worked together
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Plan:** Use `$plan-app` to capture requirements and acceptance criteria in [PLAN.md](PLAN.md).
+2. **Split:** Use `$split-plan` to define the implementation stages and their checks in [STAGES.md](STAGES.md).
+3. **Delegate:** The **Tech Lead** coordinates real Codex subagents. **Business** confirms scope, **Designer** proposes the UI, and **Developer** implements one stage with `$implement-stage`.
+4. **Verify:** The **Tester** independently checks the stage with `$test-stage` and reports **PASS**, **FAIL**, or **BLOCKED** with evidence. A confirmed failure goes back to the Developer for a focused fix and retest. A blocked check is reported, not counted as a pass.
 
-## Learn More
+Project conventions live in [AGENTS.md](AGENTS.md). Reusable skill definitions are in [.agents/skills/](.agents/skills/), and the custom subagent configurations are in [.codex/agents/](.codex/agents/). The lab also includes `$responsive-design` for viewport checks and `$git-commit` for scoped commits.
 
-To learn more about Next.js, take a look at the following resources:
+## Verification from the lab
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- The Tester matched a rendered Users row against the live DummyJSON response and exercised loading, empty, and error states with controlled responses.
+- Playwright checked Home, the Users layout, and shared navigation at **375 × 812** and **1440 × 900**. Neither page scrolled horizontally at the document level.
+- Lint and TypeScript checks passed. The production build was not verified in the Windows lab run: compilation completed, but a worker failed to start with `EPERM`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Playwright checks were run during the exercise; this repository does not bundle an automated browser test suite.
