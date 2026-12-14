@@ -1,0 +1,39 @@
+# GitHub Issues
+
+Use `gh` from this clone to manage issues and specs. Before creating the
+first issue in each session, run `gh repo view --json nameWithOwner`.
+If the target differs from `IbrahimShaheen103/ai-users-lab`, confirm
+the destination with the user before publishing.
+
+**PRs as a request surface: no.**
+
+## Working with issues
+
+- Publish a ticket or spec with `gh issue create --title "..." --body "..."`.
+  For multiline text, use `--body-file <path>`.
+- Fetch a ticket with `gh issue view <n> --json number,title,body,labels,comments`.
+- List open tickets with `gh issue list --state open`. Filter with `--label` as needed.
+- Change labels with `gh issue edit <n> --add-label "..."` or `--remove-label "..."`.
+- Post the resolution with `gh issue comment <n> --body "..."` before
+  running `gh issue close <n>` so the explanation survives even if already closed.
+
+## Relationships
+
+- Create a child with `gh issue create --parent <parent>` or link an
+  existing issue with `gh issue edit <parent> --add-sub-issue <child>`.
+  If unavailable, add `Part of #<parent>` to the child and a task list
+  entry to the parent.
+- Use `gh issue edit <child> --add-blocked-by <blocker>` for dependencies.
+  If unavailable, put `Blocked by: #<n>, #<n>` at the top of the child.
+  Work can start once all blockers are closed.
+
+## Wayfinder
+
+Use one `wayfinder:map` issue with Notes, Decisions so far, and Fog
+sections. Label each child `wayfinder:research`, `wayfinder:prototype`,
+`wayfinder:grilling`, or `wayfinder:task`.
+
+In map order, pick the first open, unassigned child with no open blockers.
+Claim it with `gh issue edit <n> --add-assignee "@me"` before starting.
+Comment with the answer, close the child, then add a summary and link
+under Decisions so far on the map.
