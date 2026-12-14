@@ -98,6 +98,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "triage": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "computedHash": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb",
+      "skillPath": "skills/engineering/triage/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "wait-what": {
       "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
       "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c",
