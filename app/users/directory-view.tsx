@@ -41,7 +41,7 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
     (message.current ?? heading.current)?.focus();
   }, [pending, directory]);
 
-  if (pending) return <LoadingUsers />;
+  if (pending) return <LoadingUsers retry />;
   if (!directory?.users.length) {
     return (
       <div className={styles.directory}>
