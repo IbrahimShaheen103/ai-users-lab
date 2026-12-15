@@ -47,7 +47,13 @@ export function UsersTable({ users, sort, order, onSort, expanded, toggle }: Use
               </td>
             </tr>
             {open && (
-              <tr>
+              <tr onKeyDown={event => {
+                if (event.key !== "Escape") return;
+                event.preventDefault();
+                const group = event.currentTarget.closest("tbody");
+                group?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
+                toggle(user.id);
+              }}>
                 <td colSpan={4} className={styles.detailCell}><UserDetails user={user} /></td>
               </tr>
             )}

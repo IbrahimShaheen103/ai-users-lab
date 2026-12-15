@@ -20,7 +20,8 @@ export function results(users: User[], query: Query) {
   matches.sort((a, b) =>
     direction * collator.compare(a[query.sort], b[query.sort]) || a.id - b.id
   );
-  const pages = Math.ceil(matches.length / 10);
+  const pageSize = 10;
+  const pages = Math.ceil(matches.length / pageSize);
   const page = Math.min(query.page, pages || 1);
-  return { count: matches.length, pages, page, visible: matches.slice((page - 1) * 10, page * 10) };
+  return { count: matches.length, pages, page, visible: matches.slice((page - 1) * pageSize, page * pageSize) };
 }

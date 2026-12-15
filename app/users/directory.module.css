@@ -20,7 +20,7 @@
   background: var(--shell-active);
 }
 
-@container (width < 44rem) {
+@container (width < max(706px, 44rem)) {
   .placeholders > div { padding-bottom: 5rem; }
   .placeholders > div::before {
     width: 75%;
@@ -119,7 +119,7 @@
   font-size: 1.25rem;
 }
 
-@container (width < 44rem) {
+@container (width < max(706px, 44rem)) {
   .table, .table tbody, .table tr, .table :is(td, th) { display: block; }
   .table { background: none; border: none; box-shadow: none; }
   .table thead { display: none; }
@@ -162,7 +162,7 @@
 .table thead button:hover { text-decoration: underline; }
 .table thead th { padding-block: 0.25rem; }
 
-@container (width < 44rem) {
+@container (width < max(706px, 44rem)) {
   .tools { flex-direction: column; align-items: stretch; }
   .sorting { display: flex; flex-wrap: wrap; }
   .sorting > * { flex: auto; }

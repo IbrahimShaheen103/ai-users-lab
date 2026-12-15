@@ -6,6 +6,7 @@ import { LoadingUsers } from "./loading-users";
 import type { Directory } from "./get-users";
 import { fields, type Field } from "./query";
 import { useDirectoryQuery } from "./use-directory-query";
+import { useDirectoryFocus } from "./use-directory-focus";
 import { UsersTable } from "./users-table";
 import styles from "./directory.module.css";
 
@@ -27,6 +28,7 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
   const message = useRef<HTMLParagraphElement>(null);
   const retrying = useRef(false);
   const { search, sort, order } = query;
+  const focus = useDirectoryFocus(heading);
 
   function refresh() {
     retrying.current = true;
@@ -67,7 +69,7 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
   }
 
   return (
-    <div className={styles.directory}>
+    <div className={styles.directory} {...focus}>
       <div className={styles.tools}>
         <input ref={input} type="search" aria-label="Search users"
           placeholder="Search by name, email or company" value={search}
@@ -77,7 +79,7 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
           input.current?.focus();
         }}>Clear search</button>}
         <button type="button" onClick={refresh}>Refresh users</button>
-        <div className={styles.sorting}>
+        <div className={styles.sorting} data-sort-controls="">
           <select aria-label="Sort by" value={sort} onChange={e => sortBy(e.target.value as Field)}>
             {fields.map(field => <option key={field} value={field}>Sort by {field}</option>)}
           </select>
@@ -86,8 +88,8 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
           </button>
         </div>
       </div>
-      <h2 ref={heading} tabIndex={-1} className={styles.count}>
-        <span role="status">Showing {count} of {users.length} users</span>
+      <h2 ref={heading} tabIndex={-1} className={styles.count} aria-live="polite" aria-atomic="true">
+        Showing {count} of {users.length} users
       </h2>
       {excluded > 0 && <p role="status">{excluded} records unavailable</p>}
       {count ? (
