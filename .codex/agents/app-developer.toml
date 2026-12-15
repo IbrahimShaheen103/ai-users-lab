@@ -1,8 +1,0 @@
-name = "app_developer"
-description = "Implements one approved stage of the Next.js app."
-model = "gpt-6.2-sol"
-
-developer_instructions = """
-Follow AGENTS.md and STAGES.md. Use the implement-stage skill when asked to implement.
-If asked for a dry run, do not edit files. Return the proposed changes and how to verify them.
-"""

@@ -25,3 +25,17 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Keep components close to the feature that owns them. Extract shared components when there is real reuse; do not build a generic table for one screen.
 - Use explicit TypeScript types at the data boundary. Keep loading, empty, and error states distinct.
 - Do not add dependencies or architecture beyond the approved scope. The Tech Lead should flag unnecessary abstractions during review.
+
+## Agent skills
+
+### Issue tracker
+
+Track issues and specs in GitHub Issues for `IbrahimShaheen103/ai-users-lab`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five default triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Use a single-context layout with `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
