@@ -29,7 +29,7 @@ export default function About() {
           data.
         </p>
         <Link
-          className="shell-control mt-5 text-[var(--link)] underline underline-offset-4"
+          className="shell-control mt-5 text-[var(--shell-accent)] underline underline-offset-4"
           href="/users"
         >
           Explore Users
