@@ -4,6 +4,36 @@
   font-size: 0.9375rem;
 }
 
+.placeholders > div {
+  margin-top: 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: var(--shell-surface);
+}
+
+.placeholders > div::before {
+  content: "";
+  display: block;
+  height: 1rem;
+  border-radius: 0.5rem;
+  background: var(--shell-active);
+}
+
+@container (width < 44rem) {
+  .placeholders > div { padding-bottom: 5rem; }
+  .placeholders > div::before {
+    width: 75%;
+    box-shadow: 0 2rem var(--shell-active), 0 4rem var(--shell-active);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .placeholders { animation: pulse 1s ease-in-out infinite alternate; }
+}
+
+@keyframes pulse { to { opacity: 0.55; } }
+
 .directory :is(button, select, input, a) {
   min-height: 44px;
   min-width: 44px;

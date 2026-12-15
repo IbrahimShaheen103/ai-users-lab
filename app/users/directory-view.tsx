@@ -1,18 +1,56 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { LoadingUsers } from "./loading-users";
 import type { Directory } from "./get-users";
 import { fields, type Field } from "./query";
 import { useDirectoryQuery } from "./use-directory-query";
 import { UsersTable } from "./users-table";
 import styles from "./directory.module.css";
 
-export function DirectoryView({ users, excluded }: Directory) {
-  const { query, change, count, page, pages, visible } = useDirectoryQuery({ users, excluded });
+export function DirectoryView({ directory }: { directory: Directory | null }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const { query, change, count, page, pages, visible } = useDirectoryQuery(directory);
   const [expanded, setExpanded] = useState<number[]>([]);
+  const [previous, setPrevious] = useState(directory);
+  if (directory !== previous) {
+    setPrevious(directory);
+    if (directory) {
+      const surviving = new Set(directory.users.map(user => user.id));
+      setExpanded(expanded.filter(id => surviving.has(id)));
+    }
+  }
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const message = useRef<HTMLParagraphElement>(null);
+  const retrying = useRef(false);
   const { search, sort, order } = query;
+
+  function refresh() {
+    retrying.current = true;
+    startTransition(() => router.refresh());
+  }
+
+  useEffect(() => {
+    if (pending || !retrying.current) return;
+    retrying.current = false;
+    (message.current ?? heading.current)?.focus();
+  }, [pending, directory]);
+
+  if (pending) return <LoadingUsers />;
+  if (!directory?.users.length) {
+    return (
+      <div className={styles.directory}>
+        <p tabIndex={-1} ref={message} role={directory ? "status" : "alert"} className={styles.count}>
+          {directory ? "No users available yet" : "Couldn't load users"}
+        </p>
+        <button type="button" onClick={refresh}>{directory ? "Retry" : "Try again"}</button>
+      </div>
+    );
+  }
+  const { users, excluded } = directory;
 
   function toggle(id: number) {
     setExpanded(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
@@ -38,6 +76,7 @@ export function DirectoryView({ users, excluded }: Directory) {
           change({ ...query, search: "", page: 1 });
           input.current?.focus();
         }}>Clear search</button>}
+        <button type="button" onClick={refresh}>Refresh users</button>
         <div className={styles.sorting}>
           <select aria-label="Sort by" value={sort} onChange={e => sortBy(e.target.value as Field)}>
             {fields.map(field => <option key={field} value={field}>Sort by {field}</option>)}
@@ -54,7 +93,7 @@ export function DirectoryView({ users, excluded }: Directory) {
       {count ? (
         <UsersTable users={visible} sort={sort} order={order} onSort={sortBy}
           expanded={expanded} toggle={toggle} />
-      ) : <p>No users match your search</p>}
+      ) : <p tabIndex={-1} ref={message}>No users match your search</p>}
       {pages > 0 && (
         <nav aria-label="Results pages" className={styles.pages}>
           <button disabled={page === 1} onClick={() => goTo(page - 1)}>Previous</button>
