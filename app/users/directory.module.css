@@ -1,0 +1,117 @@
+.directory {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+}
+
+.directory :is(button, select, input, a) {
+  min-height: 44px;
+  min-width: 44px;
+  scroll-margin-top: 1rem;
+}
+
+.directory :is(button, select, input) {
+  border: 1px solid var(--shell-accent);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--shell-surface);
+}
+
+.directory :is(button, select) {
+  color: var(--shell-accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.directory a {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--shell-accent);
+}
+
+.directory :focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 2px;
+}
+
+.directory button:hover { background: var(--shell-active); }
+.directory button:active { box-shadow: inset 0 0 0 1px currentColor; }
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+  margin-block: 1rem;
+  background: var(--shell-surface);
+  text-align: left;
+  border-radius: 1rem;
+  border: 1px solid var(--shell-border);
+  box-shadow: var(--shell-shadow);
+}
+
+.table :is(th, td) { padding: 0.75rem; }
+.table thead th { background: var(--shell-active); }
+.table thead th:first-child { border-top-left-radius: 1rem; }
+.table thead th:last-child { width: 9.5rem; border-top-right-radius: 1rem; }
+.table thead th:nth-child(2) { width: 33%; }
+.table tbody :is(th, td) { border-top: 1px solid var(--shell-border); }
+.table tbody:hover { background: var(--shell-hover); }
+.table .detailCell { background: var(--shell-footer); padding: 1.25rem; }
+
+.details {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.details dl {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 1rem;
+}
+.details dt { font-size: 0.8125rem; font-weight: 650; color: var(--shell-accent); }
+.details > div { max-width: 12rem; }
+.portrait {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--shell-active);
+  color: var(--shell-accent);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+@container (width < 44rem) {
+  .table, .table tbody, .table tr, .table :is(td, th) { display: block; }
+  .table { background: none; border: none; box-shadow: none; }
+  .table thead { display: none; }
+  .table tbody {
+    margin-bottom: 1rem;
+    background: var(--shell-surface);
+    border-radius: 1rem;
+    border: 1px solid var(--shell-border);
+    padding: 1rem;
+  }
+  .table tbody :is(th, td) { border: none; padding: 0; }
+  .table tbody th { font-size: 1.125rem; }
+  .table td:last-child { margin-top: 0.75rem; }
+  .table .detailCell { padding: 1rem; border-radius: 0.75rem; }
+  .details { display: grid; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .details { animation: reveal 160ms ease-out; }
+  .table tbody { transition: background-color 150ms; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+}

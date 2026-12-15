@@ -15,9 +15,25 @@ export type User = {
   name: string;
   email: string;
   company: string;
+  phone: string;
+  title: string;
+  department: string;
+  city: string;
+  country: string;
+  image: string;
 };
 
 export type Directory = { users: User[]; excluded: number };
+
+function emailAddress(value: unknown) {
+  const email = text(value);
+  const parts = email.split("@");
+  if (parts.length !== 2) return "";
+  const [local, domain] = parts;
+  if (!/^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*$/i.test(local)) return "";
+  return domain.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label))
+    ? email : "";
+}
 
 function summarize(rows: unknown[]): Directory | null {
   const unique = new Map<number, User | null>();
@@ -30,10 +46,19 @@ function summarize(rows: unknown[]): Directory | null {
       continue;
     }
     const company = record(data.company);
+    const address = record(data.address);
+    const phone = text(data.phone);
+    const image = text(data.image);
     unique.set(id, {
       id,
       name: [text(data.firstName), text(data.lastName)].filter(Boolean).join(" "),
-      email: text(data.email),
+      email: emailAddress(data.email),
+      phone: /^\+?[0-9 ().-]+$/.test(phone) && /\d/.test(phone) ? phone : "",
+      image: image.startsWith("https://dummyjson.com/icon/") ? image : "",
+      title: text(company.title),
+      department: text(company.department),
+      city: text(address.city),
+      country: text(address.country),
       company: text(company.name),
     });
   }
