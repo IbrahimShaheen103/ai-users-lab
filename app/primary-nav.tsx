@@ -23,13 +23,13 @@ function currentTheme() {
 }
 
 function ThemeSwitch() {
-  const control = useRef<HTMLButtonElement>(null);
   const theme = useSyncExternalStore(
     subscribeTheme,
     currentTheme,
     () => "system-light",
   );
   const dark = theme === "dark" || theme === "system-dark";
+  const followsSystem = theme === "system-light" || theme === "system-dark";
 
   function choose(value: "light" | "dark" | "system") {
     document.documentElement.dataset.theme = value;
@@ -42,16 +42,25 @@ function ThemeSwitch() {
   }
 
   return (
-    <div className="theme-controls">
-      {(theme === "light" || theme === "dark") && (
-        <button type="button" className="shell-control theme-reset" onClick={() => {
-          control.current?.focus();
-          choose("system");
-        }}>
-          Use system
-        </button>
-      )}
-      <button ref={control} type="button" role="switch" aria-label="Dark mode"
+    <div className="theme-controls" role="group" aria-label="Theme">
+      <button
+        type="button"
+        className="shell-control theme-system"
+        aria-label="Use system theme"
+        aria-pressed={followsSystem}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          if (!followsSystem) choose("system");
+        }}
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+          <rect x="2" y="3.5" width="20" height="14" rx="2.5" />
+          <path d="M12 17.5V21M8 21h8" />
+        </svg>
+        <span className="theme-tooltip" aria-hidden="true">Use system theme</span>
+      </button>
+      <button type="button" role="switch" aria-label="Dark mode"
         aria-checked={dark} className="shell-control theme-switch"
         onClick={() => choose(dark ? "light" : "dark")}>
         <span className="theme-track" aria-hidden="true">

@@ -111,15 +111,57 @@ body {
 }
 
 .theme-controls {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.25rem;
+  justify-self: end;
+  width: fit-content;
+  padding: 1px;
+  border: 1px solid var(--shell-border);
+  border-radius: 2rem;
+  background: var(--shell-footer);
 }
 
-.theme-controls button { cursor: pointer; }
-.theme-reset { font-size: 0.8125rem; padding-inline: 0.5rem; color: var(--shell-accent); }
-.theme-switch { padding-inline: 0.25rem; border-radius: 2rem; }
+.theme-controls button {
+  cursor: pointer;
+  justify-content: center;
+  padding-inline: 4px;
+  border-radius: 2rem;
+}
+
+/* Use the pre-hydration preference for the monitor highlight, too. */
+:root:not([data-theme="light"], [data-theme="dark"]) .theme-system {
+  background: var(--shell-accent);
+  color: var(--shell-surface);
+}
+
+.theme-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: max-content;
+  padding: 0.4rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: var(--shell-shadow);
+  font-size: 0.8125rem;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.theme-system:is(:hover, :focus-visible) .theme-tooltip {
+  visibility: visible;
+}
+
+/* Keep the tooltip inside the scrollable menu. */
+.mobile-panel .theme-tooltip {
+  top: auto;
+  bottom: calc(100% + 6px);
+  max-width: calc(100vw - 3rem);
+}
+
 .theme-track {
   --night: 0;
   display: block;
