@@ -2,28 +2,28 @@
 
 import { useRef, useState } from "react";
 import type { Directory } from "./get-users";
-import { fields, results, type Field, type Query } from "./query";
+import { fields, type Field } from "./query";
+import { useDirectoryQuery } from "./use-directory-query";
 import { UsersTable } from "./users-table";
 import styles from "./directory.module.css";
 
 export function DirectoryView({ users, excluded }: Directory) {
-  const [query, change] = useState<Query>({ search: "", sort: "name", order: "asc", page: 1 });
+  const { query, change, count, page, pages, visible } = useDirectoryQuery({ users, excluded });
   const [expanded, setExpanded] = useState<number[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { search, sort, order } = query;
-  const { count, page, pages, visible } = results(users, query);
 
   function toggle(id: number) {
     setExpanded(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
   }
 
   function sortBy(field: Field) {
-    change({ ...query, sort: field, order: field === sort && order === "asc" ? "desc" : "asc", page: 1 });
+    change({ ...query, sort: field, order: field === sort && order === "asc" ? "desc" : "asc", page: 1 }, true);
   }
 
   function goTo(next: number) {
-    change({ ...query, page: next });
+    change({ ...query, page: next }, true);
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start" });
   }
