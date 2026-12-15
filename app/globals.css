@@ -1,34 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafaf8;
-  --foreground: #202622;
-  --shell-surface: #fff;
-  --shell-footer: #f0f4f0;
-  --shell-border: #dce5df;
-  --shell-accent: #176148;
-  --shell-hover: #edf5ef;
-  --shell-active: #dcefe3;
-  --shell-shadow: 0 8px 24px rgb(21 56 39 / 12%);
+  color-scheme: light dark;
+  --background: light-dark(#fafaf8, #161b18);
+  --foreground: light-dark(#202622, #edf1ee);
+  --shell-surface: light-dark(#fff, #1c2420);
+  --shell-footer: light-dark(#f0f4f0, #19211c);
+  --shell-border: light-dark(#dce5df, #33453a);
+  --shell-accent: light-dark(#176148, #a8dfc4);
+  --shell-hover: light-dark(#edf5ef, #273a30);
+  --shell-active: light-dark(#dcefe3, #304a3c);
+  --shell-shadow: 0 8px 24px light-dark(rgb(21 56 39 / 12%), rgb(0 0 0 / 28%));
 }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #161b18;
-    --foreground: #edf1ee;
-    --shell-surface: #1c2420;
-    --shell-footer: #19211c;
-    --shell-border: #33453a;
-    --shell-accent: #a8dfc4;
-    --shell-hover: #273a30;
-    --shell-active: #304a3c;
-    --shell-shadow: 0 8px 24px rgb(0 0 0 / 28%);
-  }
+.theme-select {
+  background: var(--shell-surface);
+  color: var(--foreground);
+  border: 1px solid var(--shell-accent);
+  cursor: pointer;
 }
 
 html {

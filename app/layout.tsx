@@ -13,7 +13,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            const theme = localStorage.getItem("directory-theme");
+            if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+          } catch {}
+        ` }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <header className="site-header">
           <a className="skip-link shell-control" href="#main-content">

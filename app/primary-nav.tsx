@@ -2,7 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+function subscribeTheme(update: () => void) {
+  window.addEventListener("themechange", update);
+  return () => window.removeEventListener("themechange", update);
+}
+
+function ThemeSelect() {
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    () => document.documentElement.dataset.theme || "system",
+    () => "system",
+  );
+  return (
+    <select
+      aria-label="Theme"
+      className="shell-control theme-select"
+      value={theme}
+      onChange={({ target }) => {
+        document.documentElement.dataset.theme = target.value;
+        window.dispatchEvent(new Event("themechange"));
+        try {
+          localStorage.setItem("directory-theme", target.value);
+        } catch {
+          // Keep the selection for this visit if storage is disabled.
+        }
+      }}
+    >
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  );
+}
 
 const primaryLinks = [
   { href: "/", label: "Home" },
@@ -67,6 +100,7 @@ export function PrimaryNav() {
     <>
       <nav ref={desktopNav} aria-label="Primary" className="shell-nav desktop-nav">
         <NavLinks pathname={pathname} />
+        <ThemeSelect />
       </nav>
       <div
         className="mobile-nav"
@@ -105,6 +139,7 @@ export function PrimaryNav() {
           inert={!isOpen}
         >
           <NavLinks pathname={pathname} onNavigate={closeAndFocusToggle} />
+          <ThemeSelect />
         </nav>
       </div>
     </>
