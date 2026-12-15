@@ -23,9 +23,9 @@ export function UsersTable({ users }: UsersTableProps) {
         <tbody>
           {users.map((user) => (
             <tr key={user.id} className="border-t border-foreground/15 even:bg-foreground/3">
-              <th scope="row" className="px-4 py-3 font-medium">{user.name}</th>
-              <td className="px-4 py-3 whitespace-nowrap">{user.email}</td>
-              <td className="px-4 py-3">{user.company.name}</td>
+              <th scope="row" className="px-4 py-3 font-medium">{user.name || "Not available"}</th>
+              <td className="px-4 py-3 whitespace-nowrap">{user.email || "Not available"}</td>
+              <td className="px-4 py-3">{user.company || "Not available"}</td>
             </tr>
           ))}
         </tbody>
