@@ -21,13 +21,6 @@
   --color-foreground: var(--foreground);
 }
 
-.theme-select {
-  background: var(--shell-surface);
-  color: var(--foreground);
-  border: 1px solid var(--shell-accent);
-  cursor: pointer;
-}
-
 html {
   scroll-padding-top: 5.25rem;
 }
@@ -115,6 +108,101 @@ body {
 #main-content:focus-visible {
   outline: 2px solid var(--shell-accent);
   outline-offset: 2px;
+}
+
+.theme-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  width: fit-content;
+  padding: 1px;
+  border: 1px solid var(--shell-border);
+  border-radius: 2rem;
+  background: var(--shell-footer);
+}
+
+.theme-controls button {
+  cursor: pointer;
+  justify-content: center;
+  padding-inline: 4px;
+  border-radius: 2rem;
+}
+
+/* Use the pre-hydration preference for the monitor highlight, too. */
+:root:not([data-theme="light"], [data-theme="dark"]) .theme-system {
+  background: var(--shell-accent);
+  color: var(--shell-surface);
+}
+
+.theme-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: max-content;
+  padding: 0.4rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: var(--shell-shadow);
+  font-size: 0.8125rem;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.theme-system:is(:hover, :focus-visible) .theme-tooltip {
+  visibility: visible;
+}
+
+/* Keep the tooltip inside the scrollable menu. */
+.mobile-panel .theme-tooltip {
+  top: auto;
+  bottom: calc(100% + 6px);
+  max-width: calc(100vw - 3rem);
+}
+
+.theme-track {
+  --night: 0;
+  display: block;
+  width: 64px;
+  padding: 3px;
+  border-radius: 2rem;
+  border: 1px solid var(--shell-accent);
+  background: var(--shell-active);
+}
+
+.theme-thumb {
+  transform: translateX(calc(30px * var(--night)));
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: light-dark(#fffaf0, #d9f4e6);
+  box-shadow: 0 1px 4px #102c2040;
+}
+
+.theme-thumb svg {
+  grid-area: 1 / 1;
+  width: 19px;
+  height: 19px;
+  transform: rotate(calc(90deg * var(--night)));
+}
+.theme-sun { color: #ad5600; opacity: calc(1 - var(--night)); }
+.theme-moon { color: #164534; opacity: var(--night); rotate: -90deg; }
+
+/* Match the initial color scheme before the switch hydrates. */
+:root[data-theme="dark"] .theme-track { --night: 1; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-track { --night: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-thumb { transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 250ms; }
+  .theme-thumb svg { transition: transform 300ms ease, opacity 200ms ease; }
+  .theme-track { transition: background-color 250ms, border-color 250ms; }
 }
 
 #main-content:focus-visible {
