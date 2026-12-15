@@ -1,27 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { fields, type Field, type Query } from "./query";
 import type { User } from "./get-users";
 import { UserDetails } from "./user-details";
 import styles from "./directory.module.css";
 
 type UsersTableProps = {
   users: readonly User[];
+  sort: Field;
+  order: Query["order"];
+  onSort: (field: Field) => void;
+  expanded: number[];
+  toggle: (id: number) => void;
 };
 
-export function UsersTable({ users }: UsersTableProps) {
-  const [expanded, setExpanded] = useState<number[]>([]);
-  function toggle(id: number) {
-    setExpanded(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
-  }
-
+export function UsersTable({ users, sort, order, onSort, expanded, toggle }: UsersTableProps) {
   return (
     <table className={styles.table} aria-labelledby="users-heading">
       <thead>
         <tr>
-          <th scope="col">Name</th>
-          <th scope="col">Email</th>
-          <th scope="col">Company</th>
+          {fields.map(field => (
+            <th key={field} scope="col"
+              aria-sort={sort !== field ? undefined : order === "asc" ? "ascending" : "descending"}>
+              <button type="button" onClick={() => onSort(field)} data-sort={field}>
+                {field[0].toUpperCase() + field.slice(1)}
+                <span aria-hidden="true">{sort !== field ? " ↕" : order === "asc" ? " ↑" : " ↓"}</span>
+              </button>
+            </th>
+          ))}
           <th scope="col"><span className="sr-only">Details</span></th>
         </tr>
       </thead>
