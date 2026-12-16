@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { profileId, lookupProfile } from "./profile.ts";
+
+test("profile URLs accept only canonical positive safe IDs", () => {
+  assert.equal(profileId("42"), 42);
+  for (const value of ["", "0", "01", "-1", "2.5", "1e3", "abc", " 3", "9007199254740992"]) {
+    assert.equal(profileId(value), undefined);
+  }
+});
+
+test("lookup distinguishes same-name users, excluded IDs, empty and failed loads", () => {
+  const users = [{ id: 2, name: "Alex" }, { id: 7, name: "Alex" }];
+  const directory = { users, excluded: 2 };
+  assert.equal(lookupProfile(directory, 7).user.id, 7);
+  assert.equal(lookupProfile(directory, 3).status, "missing");
+  assert.equal(lookupProfile({ users: [], excluded: 0 }, 7).status, "empty");
+  assert.equal(lookupProfile(null, 7).status, "failed");
+});
