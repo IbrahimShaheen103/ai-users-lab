@@ -17,6 +17,24 @@ the destination with the user before publishing.
 - Post the resolution with `gh issue comment <n> --body "..."` before
   running `gh issue close <n>` so the explanation survives even if already closed.
 
+## Closing issues through pull requests
+
+Use the sections in `.github/pull_request_template.md` even when supplying
+the PR body through the CLI or API.
+
+1. For a PR into the default branch, put `Closes #<number>` on a separate
+   line in the PR body for each completed ticket. Include the parent only
+   when all its tickets and acceptance criteria are covered. Use
+   `Refs #<number>` for partial work and carry completed tickets forward
+   to the final PR when working through an integration branch.
+2. Before merging, compare the expected issues with
+   `gh pr view <pr> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'`.
+   Correct missing or unintended links in the PR body and verify again.
+   If no issue should close, write "None" and expect an empty list.
+3. After merge, verify each issue with `gh issue view <number> --json state,stateReason`.
+   If any completed work remains open, post the resolution with the merged
+   PR link and close it as completed, tickets first and parent last.
+
 ## Relationships
 
 - Create a child with `gh issue create --parent <parent>` or link an
