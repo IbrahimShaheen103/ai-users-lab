@@ -24,3 +24,21 @@ The full name, email address and company that identify a person in the **Directo
 
 **Expanded details**:
 The profile picture, phone number, job title, department, city and country that help visitors distinguish people with similar **User summaries**.
+
+**Company**:
+An organization that employs one or more people in the **Directory**. Company names that differ only in capitalization or extra whitespace refer to the same company.
+
+**Employee count**:
+The number of people in the **Directory** who belong to a **Company**, including those with no known **Department**.
+
+**Department**:
+A group of people within one **Company** who share a business function. Two companies with an Engineering department have separate departments.
+
+**Unassigned**:
+The group of people whose **Company** is known but whose **Department** is unknown.
+
+**Department count**:
+The number of distinct known **Departments** in a **Company**. The **Unassigned** group does not count as a department.
+
+**Org chart**:
+A view of one **Company** that groups its people by **Department**. The branches show department membership and imply no reporting relationships.
