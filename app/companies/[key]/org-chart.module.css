@@ -30,9 +30,34 @@
   font-size: 0.875rem;
 }
 
-.toolbar button:hover, .department:hover {
+.toolbar button:enabled:hover, .department:hover {
   background: var(--shell-hover);
   border-color: var(--shell-accent);
+}
+
+.toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.zoomControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.zoomControls button[aria-label] {
+  width: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.zoomControls output {
+  width: 3rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart :focus-visible {
@@ -43,11 +68,19 @@
 .viewport {
   container-type: inline-size;
   overflow: auto;
+  max-height: min(42rem, 65svh);
+  cursor: grab;
+  user-select: none;
   border-radius: 0 0 1rem 1rem;
   background: radial-gradient(var(--shell-border) 1px, transparent 1px) center / 1rem 1rem var(--background);
 }
 
+.viewport:active { cursor: grabbing; }
+
 .tree {
+  zoom: var(--scale);
+  width: calc(100% * var(--scale));
+  margin-inline: auto;
   padding: 1.25rem 0.875rem;
   line-height: 1.35;
 }
@@ -98,8 +131,6 @@
   object-fit: cover;
 }
 
-.employee p + p { color: color-mix(in srgb, var(--foreground) 75%, var(--shell-surface)); }
-
 /* Siblings share a rail. Each elbow ends halfway down its own row, even when text wraps. */
 .stack { --indent: 0.875rem; --step: 1rem; }
 .stack > li {
@@ -148,9 +179,15 @@
   .root {
     position: sticky;
     inset-inline: 0.5rem;
-    max-width: calc(100cqw - 1rem);
+    max-width: calc(100cqw / var(--scale) - 1rem);
     margin-inline: auto;
     padding-bottom: 1.25rem;
+  }
+
+  /* Short branches don't have enough horizontal line for the root to slide along. */
+  .root:has(+ .departments > li:last-child:nth-child(-n+2)) {
+    position: relative;
+    inset-inline: auto;
   }
 
   .root::after {
