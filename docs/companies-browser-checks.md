@@ -8,7 +8,7 @@ scripts and synthetic people stayed outside the repository.
 ## Repeating the checks
 
 Run `npm.cmd run lint`, `npm.cmd run build` and the following command with Node 24.
-All three passed, including the build's TypeScript check and eight focused tests.
+All three passed, including the build's TypeScript check and 13 focused tests.
 
 ```sh
 node --test --test-isolation=none app/companies/companies.test.mjs app/companies/company-query.test.mjs
@@ -31,6 +31,28 @@ Checks covered widths from 320 to 1440 CSS pixels. At 200% browser zoom,
 Home, About, Users, Companies and the large chart fit a 628 CSS pixel viewport
 without page-wide overflow. Sampled heading and control color pairs exceeded
 4.5 to 1 after theme transitions settled.
+
+## Review regression checks
+
+- **Company identity and search** — Greek sigma variants and German sharp S
+  matched across grouping, links and search. Users search also found both
+  employees listed under ΟΣ Labs when queried with οσ. Dotless ı remained distinct from i.
+  The link tests also covered long S, ligatures and escaped ASCII punctuation.
+- **Users** — Search for Group, reverse the name sort and open page two.
+  Expanding a row exposed the expected telephone target. The mail link and
+  copied address matched the selected user. A simulated clipboard reported
+  success. Escape collapsed the row and restored focus. Browser Back from a
+  company restored the Users URL. At 320 px, expanding a person with missing
+  contacts exposed no mail, call or copy action. Touch dismissal worked.
+- **Theme and profile** — At 320×568, 375×568, 375×667, 375×740, 375×850
+  and 430×932, open a profile, then open Menu. Both theme buttons received
+  taps. Dark mode animated and Use system theme restored the device setting.
+  Escape dismissed the menu while the profile stayed open.
+- **Long names and focus** — At 320×568, a 300-character first name and a
+  176-character company name scrolled with the profile details. Email, phone
+  and copy remained reachable with Close visible. On the 100-person chart,
+  open Person 191, collapse all departments and press Escape. Focus returned
+  to the visible Research department button inside the chart.
 
 These checks did not cover spoken screen-reader output, physical touchscreens,
 other browser engines or live upstream availability. Contact targets were

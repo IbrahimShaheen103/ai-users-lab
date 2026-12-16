@@ -8,6 +8,11 @@ import { EmployeeProfile } from "./employee-profile";
 import { ChartViewport } from "./chart-viewport";
 import styles from "./org-chart.module.css";
 
+type ProfileReturnTarget = {
+  employeeButton: HTMLButtonElement;
+  departmentButton: HTMLButtonElement | null;
+};
+
 function Elbow() {
   return (
     <svg aria-hidden="true" className={styles.elbow}>
@@ -23,7 +28,7 @@ function Department({ group, expanded, toggle, selectedId, profileId, onSelect }
   toggle: () => void;
   selectedId?: number;
   profileId: string;
-  onSelect: (employee: User, button: HTMLButtonElement, department: HTMLButtonElement | null) => void;
+  onSelect: (employee: User, target: ProfileReturnTarget) => void;
 }) {
   const listId = useId();
   const departmentButton = useRef<HTMLButtonElement>(null);
@@ -55,7 +60,10 @@ function Department({ group, expanded, toggle, selectedId, profileId, onSelect }
             <div className={styles.row}>
               <Elbow />
               <EmployeeNode employee={employee} profileId={employee.id === selectedId ? profileId : undefined}
-                onSelect={button => onSelect(employee, button, departmentButton.current)} />
+                onSelect={employeeButton => onSelect(employee, {
+                  employeeButton,
+                  departmentButton: departmentButton.current,
+                })} />
             </div>
           </li>
         ))}
@@ -64,30 +72,37 @@ function Department({ group, expanded, toggle, selectedId, profileId, onSelect }
   );
 }
 
+function findEmployee(company: Company, id: number) {
+  for (const group of company.groups) {
+    const employee = group.employees.find(person => person.id === id);
+    if (employee) return employee;
+  }
+}
+
 export function CompanyRoster({ company }: { company: Company }) {
   const [collapsed, setCollapsed] = useState<(string | null)[]>([]);
   const [selectedId, setSelectedId] = useState<number>();
   const profileId = useId();
-  const profileTrigger = useRef<{ button: HTMLButtonElement; department: HTMLButtonElement | null }>(null);
-  const selected = company.groups.find(group => group.employees.some(employee => employee.id === selectedId))
-    ?.employees.find(employee => employee.id === selectedId);
+  const returnTarget = useRef<ProfileReturnTarget>(null);
+  const selected = selectedId === undefined ? undefined : findEmployee(company, selectedId);
 
   const closeProfile = useCallback((restoreFocus = true) => {
     setSelectedId(undefined);
-    const trigger = profileTrigger.current;
-    profileTrigger.current = null;
-    if (!restoreFocus || !trigger) return;
-    const focusTarget = trigger.button.isConnected && !trigger.button.closest("[hidden]")
-      ? trigger.button : trigger.department;
+    const target = returnTarget.current;
+    returnTarget.current = null;
+    if (!restoreFocus || !target) return;
+    const { employeeButton, departmentButton } = target;
+    const focusTarget = employeeButton.getClientRects().length ? employeeButton : departmentButton;
     focusTarget?.focus({ preventScroll: true });
+    focusTarget?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, []);
 
-  function selectEmployee(employee: User, button: HTMLButtonElement, department: HTMLButtonElement | null) {
+  function selectEmployee(employee: User, target: ProfileReturnTarget) {
     if (employee.id === selectedId) {
       closeProfile();
       return;
     }
-    profileTrigger.current = { button, department };
+    returnTarget.current = target;
     setSelectedId(employee.id);
   }
 

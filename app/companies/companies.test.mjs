@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { companyHref, groupCompanies } from "./companies.ts";
+import { results } from "../users/query.ts";
 
 function user(id, company, department = "") {
   return { id, name: `User ${id}`, company, department };
@@ -24,6 +25,33 @@ test("company names, order and links survive reordered and replaced employees", 
   }
 });
 
+test("sigma and sharp s variants share company membership and links", () => {
+  for (const names of [["ΟΣ", "οσ", "ος"], ["Straße", "STRASSE", "STRAẞE"]]) {
+    const companies = groupCompanies(names.map((name, i) => user(i + 1, name)));
+    assert.equal(companies.length, 1);
+    assert.equal(companies[0].employeeCount, names.length);
+    for (const name of names) {
+      assert.equal(companyHref(name), "/companies/" + companies[0].key);
+    }
+  }
+});
+
+test("Users can find everyone by any equivalent company spelling", () => {
+  const users = ["ΟΣ Labs", "ΟΣ Labs", "Other"].map((name, i) => ({ ...user(i + 1, name), email: "" }));
+  for (const search of ["οσ", "ος   labs", "ΟΣ LABS"]) {
+    const matches = results(users, { search, sort: "name", order: "asc", page: 1 });
+    assert.deepEqual(matches.visible.map(person => person.id), [1, 2]);
+  }
+});
+
+test("company links fold equivalent spellings and preserve dotless i", () => {
+  assert.equal(companyHref("  I+B_2\t Labs-7 "), companyHref("i+b_2 labs-7"));
+  assert.equal(companyHref("Straße"), companyHref("strasse"));
+  assert.equal(companyHref("ſtudio"), companyHref("Studio"));
+  assert.equal(companyHref("oﬃce"), companyHref("OFFICE"));
+  assert.notEqual(companyHref("ı"), companyHref("i"));
+});
+
 test("punctuation and Unicode give distinct single-segment keys together and apart", () => {
   const names = [
     "A+B", "A-B", "A_002bB", "A B", "A/B", "A%2FB", "..", ".", "?#%\\",
@@ -34,8 +62,9 @@ test("punctuation and Unicode give distinct single-segment keys together and apa
   for (const name of names) {
     const [alone] = groupCompanies([user(100, name)]);
     assert.equal(together.find(c => c.name === name).key, alone.key);
-    assert.match(alone.key, /^[a-z0-9_-]+$/);
-    assert.equal(companyHref(name), `/companies/${alone.key}`);
+    const url = new URL(companyHref(name), "https://example.org");
+    assert.deepEqual(url.pathname.split("/"), ["", "companies", alone.key]);
+    assert.equal(url.search + url.hash, "");
   }
   assert.equal(companyHref("École"), companyHref("école"));
 });

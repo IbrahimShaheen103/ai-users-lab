@@ -1,4 +1,5 @@
 import type { User } from "../users/get-users";
+import { cleanCompanyName, normalizeCompanyName } from "./company-name.mjs";
 
 export type Company = {
   key: string;
@@ -8,13 +9,9 @@ export type Company = {
   groups: { name: string | null; employees: User[] }[];
 };
 
-function cleanName(name: string) {
-  return name.trim().replace(/\s+/g, " ");
-}
-
 function companyKey(name: string) {
   // Escape each non-plain UTF-16 unit, including "_" itself, as four hex digits.
-  return cleanName(name).toLowerCase().replace(/[^a-z0-9-]/g, unit =>
+  return normalizeCompanyName(name).replace(/[^a-z0-9-]/g, unit =>
     "_" + unit.charCodeAt(0).toString(16).padStart(4, "0")
   );
 }
@@ -47,7 +44,7 @@ export function groupCompanies(users: readonly User[]): Company[] {
     groups.sort((a, b) => !a.name ? 1 : !b.name ? -1 : a.name.localeCompare(b.name, "en"));
     companies.push({
       key,
-      name: members.map(user => cleanName(user.company)).sort()[0],
+      name: members.map(user => cleanCompanyName(user.company)).sort()[0],
       employeeCount: members.length,
       departmentCount: departments.size - (departments.has("") ? 1 : 0),
       groups,

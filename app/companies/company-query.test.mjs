@@ -27,6 +27,24 @@ test("company searches filter the full collection before paginating", () => {
   assert.deepEqual(noMatches.visible, []);
 });
 
+test("search folds sigma, sharp s and whitespace in both names and queries", () => {
+  for (const [name, search] of [
+    ["ΟΣ\t  Straße Labs", "  οσ   STRASSE "],
+    ["οσ STRASSE Labs", "ος\tStraße"],
+    ["ος STRAẞE Labs", "ΟΣ STRASSE"],
+  ]) {
+    const item = company(name);
+    assert.deepEqual(companyResults([item], query({ search })).visible, [item]);
+  }
+});
+
+test("search distinguishes dotless i and preserves punctuation", () => {
+  const companies = [company("I+B"), company("ı+B"), company("I-B")];
+  const matches = search => companyResults(companies, query({ search })).visible;
+  assert.deepEqual(matches("i+b"), [companies[0]]);
+  assert.deepEqual(matches("ı+b"), [companies[1]]);
+});
+
 test("both employee sort directions break ties by name, then key", () => {
   const companies = [company("Zeta", 4), company("Acme", 4, "c"), company("Beta", 1), company("Acme", 4, "a")];
   const sortedKeys = search => companyResults(companies, query(search)).visible.map(item => item.key);

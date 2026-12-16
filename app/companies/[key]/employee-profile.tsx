@@ -30,7 +30,10 @@ export function EmployeeProfile({ id, employee, companyName, onClose }: {
       const target = element.getBoundingClientRect();
       const overlay = dialog.getBoundingClientRect();
       if (target.left >= overlay.left && target.right <= overlay.right &&
-        target.top >= overlay.top && target.bottom <= overlay.bottom) onClose(false);
+        target.top >= overlay.top && target.bottom <= overlay.bottom &&
+        dialog.contains(document.elementFromPoint(target.left + target.width / 2, target.top + target.height / 2))) {
+        onClose(false);
+      }
     }
     document.addEventListener("keydown", handleEscape);
     document.addEventListener("focusin", handleFocus);
@@ -43,10 +46,7 @@ export function EmployeeProfile({ id, employee, companyName, onClose }: {
   return (
     <aside ref={panel} className={styles.panel} id={id} role="dialog" aria-labelledby={headingId}>
       <div className={styles.header}>
-        <div>
-          <h3 id={headingId}>{employee.name || "Name unavailable"}</h3>
-          <p>{companyName || "Company unavailable"}</p>
-        </div>
+        <span>Employee profile</span>
         <button ref={closeButton} className={styles.close} type="button"
           aria-label="Close employee profile" onClick={() => onClose()}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"
@@ -56,6 +56,8 @@ export function EmployeeProfile({ id, employee, companyName, onClose }: {
         </button>
       </div>
       <div className={styles.body}>
+        <h3 id={headingId}>{employee.name || "Name unavailable"}</h3>
+        <p>{companyName || "Company unavailable"}</p>
         <dl className={styles.email}>
           <div>
             <dt>Email</dt>

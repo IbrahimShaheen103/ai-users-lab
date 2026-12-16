@@ -104,6 +104,7 @@
 }
 
 .company svg, .department svg { flex: none; }
+.department, .employee { scroll-margin: 4px; }
 .department { background: var(--shell-active); border-color: var(--line); text-align: left; }
 .department[aria-expanded="false"] svg { rotate: -90deg; }
 

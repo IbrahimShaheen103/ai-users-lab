@@ -1,4 +1,5 @@
 import type { Company } from "./companies";
+import { normalizeCompanyName } from "./company-name.mjs";
 
 export type CompanySummary = Pick<Company, "key" | "name" | "employeeCount" | "departmentCount">;
 
@@ -37,8 +38,8 @@ export function companyQueryHref(query: CompanyQuery, pathname = "/companies") {
 }
 
 export function companyResults(companies: readonly CompanySummary[], query: CompanyQuery) {
-  const term = query.search.trim().replace(/\s+/g, " ").toLowerCase();
-  const matches = companies.filter(company => company.name.toLowerCase().includes(term));
+  const term = normalizeCompanyName(query.search);
+  const matches = companies.filter(company => normalizeCompanyName(company.name).includes(term));
   const direction = query.order === "asc" ? 1 : -1;
   matches.sort((a, b) => {
     const byName = a.name.localeCompare(b.name, "en");
