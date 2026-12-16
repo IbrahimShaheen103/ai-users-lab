@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Brand } from "./brand";
 import { FooterNav, PrimaryNav } from "./primary-nav";
 import "./globals.css";
@@ -29,7 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </a>
           <div className="shell-width header-inner">
             <Brand />
-            <PrimaryNav />
+            <Suspense fallback={null}>
+              <PrimaryNav />
+            </Suspense>
           </div>
         </header>
         <main id="main-content" tabIndex={-1} className="shell-width flex-1 py-12 sm:py-16">
@@ -38,7 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="site-footer">
           <div className="shell-width footer-inner">
             <Brand />
-            <FooterNav />
+            <Suspense fallback={null}>
+              <FooterNav />
+            </Suspense>
           </div>
         </footer>
       </body>
