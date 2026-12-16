@@ -19,7 +19,9 @@ export type User = {
   title: string;
   department: string;
   city: string;
+  state: string;
   country: string;
+  university: string;
   image: string;
 };
 
@@ -58,7 +60,9 @@ function summarize(rows: unknown[]): Directory | null {
       title: text(company.title),
       department: text(company.department),
       city: text(address.city),
+      state: text(address.state),
       country: text(address.country),
+      university: text(data.university),
       company: text(company.name),
     });
   }
