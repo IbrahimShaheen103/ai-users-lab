@@ -4,6 +4,8 @@ import { fields, type Field, type Query } from "./query";
 import type { User } from "./get-users";
 import { UserDetails } from "./user-details";
 import styles from "./directory.module.css";
+import Link from "next/link";
+import { companyHref } from "../companies/companies";
 
 type UsersTableProps = {
   users: readonly User[];
@@ -33,12 +35,15 @@ export function UsersTable({ users, sort, order, onSort, expanded, toggle }: Use
       </thead>
       {users.map(user => {
         const open = expanded.includes(user.id);
+        const href = companyHref(user.company);
         return (
           <tbody key={user.id}>
             <tr>
               <th scope="row">{user.name || "Not available"}</th>
               <td>{user.email ? <a href={`mailto:${user.email}`}>{user.email}</a> : "Not available"}</td>
-              <td>{user.company || "Not available"}</td>
+              <td>{href
+                ? <Link href={href}>{user.company}</Link>
+                : user.company || "Not available"}</td>
               <td>
                 <button aria-expanded={open} type="button" onClick={() => toggle(user.id)}>
                   {open ? "Hide details" : "Show details"}
