@@ -1,15 +1,28 @@
 import type { User } from "../../users/get-users";
 import { Portrait } from "../../users/user-details";
+import profileStyles from "./employee-profile.module.css";
 import styles from "./org-chart.module.css";
 
-export function EmployeeNode({ employee }: { employee: User }) {
+export function EmployeeNode({ employee, profileId, onSelect }: {
+  employee: User;
+  profileId?: string;
+  onSelect: (button: HTMLButtonElement) => void;
+}) {
   return (
-    <div className={styles.employee}>
+    <button className={`${styles.employee} ${profileStyles.node}`} type="button"
+      aria-haspopup="dialog" aria-expanded={Boolean(profileId)} aria-controls={profileId}
+      onClick={event => onSelect(event.currentTarget)}>
       <Portrait user={employee} />
-      <div className="min-w-0">
-        <p className="font-semibold">{employee.name || "Not available"}</p>
-        <p className="mt-0.5 text-sm">{employee.title || "Job title unavailable"}</p>
-      </div>
-    </div>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{employee.name || "Name unavailable"}</span>
+        <span className={`mt-0.5 block text-sm ${profileStyles.nodeTitle}`}>
+          {employee.title || "Job title unavailable"}
+        </span>
+      </span>
+      <svg className={profileStyles.chevron} aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"
+        fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m6 4 4 4-4 4" />
+      </svg>
+    </button>
   );
 }

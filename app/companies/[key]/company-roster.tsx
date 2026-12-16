@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
+import type { User } from "../../users/get-users";
 import type { Company } from "../companies";
 import { EmployeeNode } from "./employee-node";
+import { EmployeeProfile } from "./employee-profile";
 import styles from "./org-chart.module.css";
 
 function Elbow() {
@@ -14,12 +16,17 @@ function Elbow() {
   );
 }
 
-function Department({ group, expanded, toggle }: {
+function Department({ group, expanded, toggle, selectedId, profileId, onSelect }: {
   group: Company["groups"][number];
   expanded: boolean;
   toggle: () => void;
+  selectedId?: number;
+  profileId: string;
+  onSelect: (employee: User, button: HTMLButtonElement, department: HTMLButtonElement | null) => void;
 }) {
   const listId = useId();
+  const departmentButton = useRef<HTMLButtonElement>(null);
+
   return (
     <li>
       <svg aria-hidden="true" className={styles.fork}>
@@ -29,7 +36,7 @@ function Department({ group, expanded, toggle }: {
       </svg>
       <h4 className={styles.row}>
         <Elbow />
-        <button className={styles.department} type="button" aria-expanded={expanded}
+        <button ref={departmentButton} className={styles.department} type="button" aria-expanded={expanded}
           aria-controls={listId} onClick={toggle}>
           <span className="min-w-0 flex-1">{group.name ?? "Unassigned"}</span>
           <span className={styles.count}>
@@ -46,7 +53,8 @@ function Department({ group, expanded, toggle }: {
           <li key={employee.id}>
             <div className={styles.row}>
               <Elbow />
-              <EmployeeNode employee={employee} />
+              <EmployeeNode employee={employee} profileId={employee.id === selectedId ? profileId : undefined}
+                onSelect={button => onSelect(employee, button, departmentButton.current)} />
             </div>
           </li>
         ))}
@@ -57,6 +65,30 @@ function Department({ group, expanded, toggle }: {
 
 export function CompanyRoster({ company }: { company: Company }) {
   const [collapsed, setCollapsed] = useState<(string | null)[]>([]);
+  const [selectedId, setSelectedId] = useState<number>();
+  const profileId = useId();
+  const profileTrigger = useRef<{ button: HTMLButtonElement; department: HTMLButtonElement | null }>(null);
+  const selected = company.groups.find(group => group.employees.some(employee => employee.id === selectedId))
+    ?.employees.find(employee => employee.id === selectedId);
+
+  const closeProfile = useCallback((restoreFocus = true) => {
+    setSelectedId(undefined);
+    const trigger = profileTrigger.current;
+    profileTrigger.current = null;
+    if (!restoreFocus || !trigger) return;
+    const focusTarget = trigger.button.isConnected && !trigger.button.closest("[hidden]")
+      ? trigger.button : trigger.department;
+    focusTarget?.focus({ preventScroll: true });
+  }, []);
+
+  function selectEmployee(employee: User, button: HTMLButtonElement, department: HTMLButtonElement | null) {
+    if (employee.id === selectedId) {
+      closeProfile();
+      return;
+    }
+    profileTrigger.current = { button, department };
+    setSelectedId(employee.id);
+  }
 
   function toggle(name: string | null) {
     setCollapsed(names => names.includes(name)
@@ -90,11 +122,14 @@ export function CompanyRoster({ company }: { company: Company }) {
             {company.groups.map(group => (
               <Department key={group.name ?? ""} group={group}
                 expanded={!collapsed.includes(group.name)}
-                toggle={() => toggle(group.name)} />
+                toggle={() => toggle(group.name)} selectedId={selectedId} profileId={profileId}
+                onSelect={selectEmployee} />
             ))}
           </ul>
         </div>
       </div>
+      {selected && <EmployeeProfile key={selected.id} id={profileId} employee={selected}
+        companyName={company.name} onClose={closeProfile} />}
     </section>
   );
 }
