@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { User } from "./get-users";
 import styles from "./directory.module.css";
 
-function Portrait({ user }: { user: User }) {
+export function Portrait({ user }: { user: User }) {
   const [failed, setFailed] = useState(false);
   const initials = user.name.split(" ").map(part => part[0]).join("").slice(0, 2);
   return user.image && !failed ? (

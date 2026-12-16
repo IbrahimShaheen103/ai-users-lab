@@ -81,16 +81,23 @@ function ThemeSwitch() {
 
 const primaryLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/users", label: "Users" },
+  { href: "/companies", label: "Companies" },
+  { href: "/about", label: "About" },
 ] as const;
+
+function isActivePath(pathname: string, href: string) {
+  return href === "/companies"
+    ? pathname === href || pathname.startsWith(`${href}/`)
+    : pathname === href;
+}
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return primaryLinks.map(({ href, label }) => (
     <Link
       key={href}
       href={href}
-      aria-current={pathname === href ? "page" : undefined}
+      aria-current={isActivePath(pathname, href) ? "page" : undefined}
       className="shell-control"
       onNavigate={onNavigate}
     >
@@ -105,6 +112,7 @@ export function PrimaryNav() {
   const toggle = useRef<HTMLButtonElement>(null);
   const desktopNav = useRef<HTMLElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
+  const hiddenFocus = useRef<HTMLElement | null>(null);
   const isOpen = openPath === pathname;
 
   if (openPath !== null && !isOpen) {
@@ -115,7 +123,10 @@ export function PrimaryNav() {
     const desktop = window.matchMedia("(min-width: 768px)");
 
     function closeOnResize(event: MediaQueryListEvent) {
-      const focused = document.activeElement;
+      const focused = document.activeElement === document.body && hiddenFocus.current
+        ? hiddenFocus.current
+        : document.activeElement;
+      hiddenFocus.current = null;
 
       if (event.matches) {
         if (focused === toggle.current || mobileNav.current?.contains(focused)) {
@@ -133,6 +144,13 @@ export function PrimaryNav() {
     return () => desktop.removeEventListener("change", closeOnResize);
   }, []);
 
+  // The browser may blur a hidden control before the media query change fires.
+  function rememberHiddenFocus(event: React.FocusEvent<HTMLElement>) {
+    hiddenFocus.current = !event.relatedTarget && !event.currentTarget.getClientRects().length
+      ? event.target
+      : null;
+  }
+
   function closeAndFocusToggle() {
     toggle.current?.focus({ preventScroll: true });
     setOpenPath(null);
@@ -140,13 +158,14 @@ export function PrimaryNav() {
 
   return (
     <>
-      <nav ref={desktopNav} aria-label="Primary" className="shell-nav desktop-nav">
+      <nav ref={desktopNav} aria-label="Primary" className="shell-nav desktop-nav" onBlur={rememberHiddenFocus}>
         <NavLinks pathname={pathname} />
         <ThemeSwitch />
       </nav>
       <div
         className="mobile-nav"
         onBlur={(event) => {
+          rememberHiddenFocus(event);
           if (isOpen && !event.currentTarget.contains(event.relatedTarget)) setOpenPath(null);
         }}
         onKeyDown={(event) => {

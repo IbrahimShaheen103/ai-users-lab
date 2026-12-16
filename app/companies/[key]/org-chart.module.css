@@ -1,0 +1,216 @@
+.chart {
+  --line: color-mix(in srgb, var(--shell-accent) 42%, var(--shell-border));
+  margin-top: 1.75rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 1rem;
+  background: var(--shell-surface);
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--shell-border);
+}
+
+.toolbar button, .department {
+  min-height: 44px;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.625rem;
+  color: var(--shell-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toolbar button {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.toolbar button:enabled:hover, .department:hover {
+  background: var(--shell-hover);
+  border-color: var(--shell-accent);
+}
+
+.toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.zoomControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.zoomControls button[aria-label] {
+  width: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.zoomControls output {
+  width: 3rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart :focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 2px;
+}
+
+.viewport {
+  container-type: inline-size;
+  overflow: auto;
+  max-height: min(42rem, 65svh);
+  cursor: grab;
+  user-select: none;
+  border-radius: 0 0 1rem 1rem;
+  background: radial-gradient(var(--shell-border) 1px, transparent 1px) center / 1rem 1rem var(--background);
+}
+
+.viewport:active { cursor: grabbing; }
+
+.tree {
+  zoom: var(--scale);
+  width: calc(100% * var(--scale));
+  margin-inline: auto;
+  padding: 1.25rem 0.875rem;
+  line-height: 1.35;
+}
+
+.company, .department, .employee {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.75rem;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 6%);
+}
+
+.company {
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: var(--shell-accent);
+  color: var(--shell-surface);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.company svg, .department svg { flex: none; }
+.department, .employee { scroll-margin: 4px; }
+.department { background: var(--shell-active); border-color: var(--line); text-align: left; }
+.department[aria-expanded="false"] svg { rotate: -90deg; }
+
+.count {
+  min-width: 1.5rem;
+  padding: 0.2rem 0.375rem;
+  border-radius: 1rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  background: var(--shell-surface);
+}
+
+.employee {
+  border-radius: 0.75rem;
+  border: 1px solid var(--shell-border);
+  background: var(--shell-surface);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.employee > :first-child {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.9375rem;
+  object-fit: cover;
+}
+
+/* Siblings share a rail. Each elbow ends halfway down its own row, even when text wraps. */
+.stack { --indent: 0.875rem; --step: 1rem; }
+.stack > li {
+  position: relative;
+  margin-left: var(--indent);
+  padding: var(--step) 0 0 var(--indent);
+}
+
+.stack > li:not(:last-child)::before, .stack > li:only-child::before, .root::after {
+  content: "";
+  position: absolute;
+  background: var(--line);
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.row { position: relative; }
+.fork, .elbow {
+  overflow: visible;
+  stroke: var(--line);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+.elbow {
+  position: absolute;
+  top: calc(-1 * var(--step));
+  right: 100%;
+  width: var(--indent);
+  height: calc(100% + 2 * var(--step));
+}
+
+.stack > li:only-child { margin-left: 0; padding-left: 0; }
+.stack > li:only-child::before { left: calc(50% - 1px); height: var(--step); }
+.stack > li:only-child > .row > .elbow, .fork, .root::after { display: none; }
+
+@container (width >= 38rem) {
+  .tree {
+    min-width: min-content;
+    padding: 2rem 0.5rem;
+  }
+
+  /* Keep the root over the shared line while scrolling through wide charts. */
+  .root {
+    position: sticky;
+    inset-inline: 0.5rem;
+    max-width: calc(100cqw / var(--scale) - 1rem);
+    margin-inline: auto;
+    padding-bottom: 1.25rem;
+  }
+
+  /* Short branches don't have enough horizontal line for the root to slide along. */
+  .root:has(+ .departments > li:last-child:nth-child(-n+2)) {
+    position: relative;
+    inset-inline: auto;
+  }
+
+  .root::after {
+    display: block;
+    top: auto;
+    left: calc(50% - 1px);
+    height: 1.25rem;
+  }
+
+  .company { width: fit-content; max-width: 26rem; margin: auto; padding: 0.875rem 1.25rem; }
+  .departments {
+    --indent: 0px;
+    --step: 0px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(16.5rem, 21rem);
+    justify-content: center;
+  }
+
+  .departments > li::before, .departments > li > .row > .elbow { display: none; }
+  .departments > li > :is(.row, .stack) { margin-inline: 0.625rem; }
+  .fork { display: block; width: 100%; height: 1.25rem; }
+  .departments > li:first-child > .fork line:first-child,
+  .departments > li:last-child > .fork line:last-child { display: none; }
+}

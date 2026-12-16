@@ -1,4 +1,5 @@
 import type { User } from "./get-users";
+import { normalizeCompanyName } from "../companies/company-name.mjs";
 
 export const fields = ["name", "email", "company"] as const;
 export type Field = typeof fields[number];
@@ -13,8 +14,11 @@ const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true })
 
 export function results(users: User[], query: Query) {
   const term = query.search.trim().toLowerCase();
+  const companyTerm = normalizeCompanyName(query.search);
   const matches = users.filter(user =>
-    fields.some(field => user[field].toLowerCase().includes(term))
+    user.name.toLowerCase().includes(term) ||
+    user.email.toLowerCase().includes(term) ||
+    normalizeCompanyName(user.company).includes(companyTerm)
   );
   const direction = query.order === "asc" ? 1 : -1;
   matches.sort((a, b) =>
