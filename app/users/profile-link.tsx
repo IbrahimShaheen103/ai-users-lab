@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useEffectEvent, type ReactNode } from "react";
-import { returnVisit, type Visit } from "./profile-navigation";
+import { profilePath, returnVisit, type Visit } from "./profile-navigation";
 
 type Snapshot = Pick<Visit, "expanded" | "chart">;
 export const ProfileSource = createContext<() => Snapshot>(() => ({}));
@@ -24,7 +24,7 @@ export function ProfileLink({ id, children, className }: {
     pending = { id, label };
   }
   return (
-    <Link href={`/users/${id}`} data-profile={id} className={className} onNavigate={remember}>
+    <Link href={profilePath(id)} data-profile={id} className={className} onNavigate={remember}>
       {children}
     </Link>
   );

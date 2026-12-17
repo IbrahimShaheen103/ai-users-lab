@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import type { User } from "../../users/get-users";
+import { findEmployee } from "../../users/profile";
 import type { Company } from "../companies";
 import { EmployeeNode } from "./employee-node";
 import { EmployeeProfile } from "./employee-profile";
@@ -71,13 +72,6 @@ function Department({ group, expanded, toggle, selectedId, highlightedId, profil
       </ul>
     </li>
   );
-}
-
-function findEmployee(company: Company, id: number) {
-  for (const group of company.groups) {
-    const employee = group.employees.find(person => person.id === id);
-    if (employee) return employee;
-  }
 }
 
 export function CompanyRoster({ company, highlightedId }: { company: Company; highlightedId?: number }) {

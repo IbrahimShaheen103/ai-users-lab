@@ -16,11 +16,17 @@ export function profileId(value: string) {
   return Number.isSafeInteger(id) && id > 0 && String(id) === value ? id : undefined;
 }
 
+export function findEmployee(company: Company, id: number) {
+  for (const group of company.groups) {
+    const employee = group.employees.find(person => person.id === id);
+    if (employee) return employee;
+  }
+}
+
 export function chartTarget(company: Company, employee: string | string[] | undefined) {
   if (employee === undefined) return undefined;
-  const id = typeof employee === "string" && profileId(employee);
-  return id && company.groups.some(group => group.employees.some(person => person.id === id))
-    ? id : null;
+  const id = typeof employee === "string" ? profileId(employee) : undefined;
+  return id && findEmployee(company, id) ? id : null;
 }
 
 export function lookupProfile(directory: Directory | null, id: number) {

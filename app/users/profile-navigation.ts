@@ -1,5 +1,9 @@
+export function profilePath(id: number | string) {
+  return `/users/${id}`;
+}
+
 export function profileUrl(base: string, id: number) {
-  return new URL(`/users/${id}`, base).href;
+  return new URL(profilePath(id), base).href;
 }
 
 export type ChartView = { zoom: number; left: number; top: number };

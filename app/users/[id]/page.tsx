@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUsers } from "../get-users";
 import { lookupProfile, profileId } from "../profile";
+import { profilePath } from "../profile-navigation";
 import { companyHref, groupCompanies } from "../../companies/companies";
 import { UserProfile } from "./user-profile";
 
@@ -32,7 +33,7 @@ export default async function ProfilePage({ params }: Props) {
         <p role="alert" className="my-4">
           {profile.status === "empty" ? "The directory is empty." : "Couldn’t load this profile."}
         </p>
-        <a className="shell-control border" href={`/users/${id}`}>Try again</a>
+        <a className="shell-control border" href={profilePath(id)}>Try again</a>
         <Link className="shell-control" href="/users">Back to Users</Link>
       </>
     );
