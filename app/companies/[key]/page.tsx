@@ -25,7 +25,7 @@ export default async function CompanyPage({ params, searchParams }: {
       <h1>{company.name}</h1>
       <CompanyCounts company={company} />
       {target === null && <p role="status">Employee not found in this company. Showing the full chart.</p>}
-      <CompanyRoster key={target ?? "all"} company={company} highlighted={target ?? undefined} />
+      <CompanyRoster key={target ?? "all"} company={company} highlightedId={target ?? undefined} />
     </>
   );
 }
