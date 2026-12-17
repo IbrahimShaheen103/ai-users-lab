@@ -2,6 +2,7 @@ import Link from "next/link";
 import { companyHref, type Company } from "../../companies/companies";
 import type { User } from "../get-users";
 import { Portrait } from "../user-details";
+import { colleagues } from "../profile";
 import styles from "./profile.module.css";
 
 function Details({ title, fields }: { title: string; fields: [string, string][] }) {
@@ -23,6 +24,7 @@ function Details({ title, fields }: { title: string; fields: [string, string][] 
 export function UserProfile({ user, name, company }: { user: User; name: string; company?: Company }) {
   const location = [user.city, user.state, user.country].filter(Boolean).join(", ");
   const chart = company && companyHref(company.name);
+  const people = colleagues(company, user);
   return (
     <article className={styles.profile}>
       <header className={styles.identity}>
@@ -51,6 +53,26 @@ export function UserProfile({ user, name, company }: { user: User; name: string;
         ]} />
       </div>
       {user.university && <Details title="Education" fields={[["University", user.university]]} />}
+      {chart && people.length > 0 && (
+        <section aria-labelledby="colleagues">
+          <div className="mb-3 flex flex-wrap items-center justify-between">
+            <h2 id="colleagues">Colleagues</h2>
+            <Link className="shell-control underline" href={chart}>View company</Link>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {people.map(person => (
+              <li key={person.id}>
+                <Link href={`/users/${person.id}`} className={`${styles.card} grid h-full gap-2 hover:underline`}>
+                  <Portrait user={person} />
+                  <strong>{person.name || `User ${person.id}`}</strong>
+                  <span className="text-sm text-foreground">{person.title || "Not available"}</span>
+                  <span className="sr-only">User {person.id}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

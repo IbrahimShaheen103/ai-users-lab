@@ -1,4 +1,15 @@
-import type { Directory } from "./get-users";
+import type { Directory, User } from "./get-users";
+import type { Company } from "../companies/companies";
+
+export function colleagues(company: Company | undefined, user: User) {
+  if (!company) return [];
+  const sameTeam = (person: User) => Boolean(user.department && person.department === user.department);
+  return company.groups.flatMap(group => group.employees)
+    .filter(person => person.id !== user.id)
+    .sort((a, b) => Number(sameTeam(b)) - Number(sameTeam(a))
+      || a.name.localeCompare(b.name, "en") || a.id - b.id)
+    .slice(0, 4);
+}
 
 export function profileId(value: string) {
   const id = Number(value);

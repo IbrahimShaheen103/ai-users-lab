@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { profileId, lookupProfile } from "./profile.ts";
+import { profileId, lookupProfile, colleagues } from "./profile.ts";
+import { groupCompanies } from "../companies/companies.ts";
 
 test("profile URLs accept only canonical positive safe IDs", () => {
   assert.equal(profileId("42"), 42);
@@ -20,4 +21,18 @@ test("lookup distinguishes same-name users, excluded IDs, empty and failed loads
 
 test("an unnamed user has the same identity in the heading and page title", () => {
   assert.equal(lookupProfile({ users: [{ id: 9, name: "" }] }, 9).name, "User 9");
+});
+
+test("colleagues prioritize a known department, then name and ID within the same company", () => {
+  const user = { id: 1, name: "Alex", company: "Green River", department: "Sales" };
+  const users = [user, ...["Alex", "Alex", "Bea", "Ada", "Zoe"].map((name, i) => ({
+    ...user, id: i + 2, company: " green   RIVER ", name, department: i < 2 ? "Sales" : "",
+  }))];
+  for (const rows of [users, users.toReversed()]) {
+    const [company] = groupCompanies(rows);
+    assert.deepEqual(colleagues(company, user).map(p => p.id), [2, 3, 5, 4]);
+    assert.deepEqual(colleagues(company, users[3]).map(p => p.id), [5, 1, 2, 3]);
+  }
+  assert.deepEqual(colleagues(groupCompanies([user])[0], user), []);
+  assert.deepEqual(colleagues(undefined, user), []);
 });
