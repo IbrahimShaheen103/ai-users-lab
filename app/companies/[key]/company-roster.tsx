@@ -22,7 +22,8 @@ function Elbow() {
   );
 }
 
-function Department({ group, expanded, toggle, selectedId, profileId, onSelect }: {
+function Department({ group, expanded, toggle, selectedId, highlighted, profileId, onSelect }: {
+  highlighted?: number;
   group: Company["groups"][number];
   expanded: boolean;
   toggle: () => void;
@@ -59,7 +60,8 @@ function Department({ group, expanded, toggle, selectedId, profileId, onSelect }
           <li key={employee.id}>
             <div className={styles.row}>
               <Elbow />
-              <EmployeeNode employee={employee} profileId={employee.id === selectedId ? profileId : undefined}
+              <EmployeeNode employee={employee} highlighted={employee.id === highlighted}
+                profileId={employee.id === selectedId ? profileId : undefined}
                 onSelect={employeeButton => onSelect(employee, {
                   employeeButton,
                   departmentButton: departmentButton.current,
@@ -79,7 +81,7 @@ function findEmployee(company: Company, id: number) {
   }
 }
 
-export function CompanyRoster({ company }: { company: Company }) {
+export function CompanyRoster({ company, highlighted }: { company: Company; highlighted?: number }) {
   const [collapsed, setCollapsed] = useState<(string | null)[]>([]);
   const [selectedId, setSelectedId] = useState<number>();
   const profileId = useId();
@@ -133,7 +135,7 @@ export function CompanyRoster({ company }: { company: Company }) {
         </div>
         <ul className={`${styles.stack} ${styles.departments}`}>
           {company.groups.map(group => (
-            <Department key={group.name ?? ""} group={group}
+            <Department key={group.name ?? ""} group={group} highlighted={highlighted}
               expanded={!collapsed.includes(group.name)}
               toggle={() => toggle(group.name)} selectedId={selectedId} profileId={profileId}
               onSelect={selectEmployee} />

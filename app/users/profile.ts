@@ -16,6 +16,13 @@ export function profileId(value: string) {
   return Number.isSafeInteger(id) && id > 0 && String(id) === value ? id : undefined;
 }
 
+export function chartTarget(company: Company, employee: string | string[] | undefined) {
+  if (employee === undefined) return undefined;
+  const id = typeof employee === "string" && profileId(employee);
+  return id && company.groups.some(group => group.employees.some(person => person.id === id))
+    ? id : null;
+}
+
 export function lookupProfile(directory: Directory | null, id: number) {
   if (!directory) return { status: "failed" } as const;
   if (!directory.users.length) return { status: "empty" } as const;

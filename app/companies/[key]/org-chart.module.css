@@ -65,6 +65,11 @@
   outline-offset: 2px;
 }
 
+.chart .employee[aria-current="true"] {
+  background: var(--shell-active);
+  border: 2px solid var(--shell-accent);
+}
+
 .viewport {
   container-type: inline-size;
   overflow: auto;

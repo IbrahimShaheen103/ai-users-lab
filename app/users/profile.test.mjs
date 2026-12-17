@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { profileId, lookupProfile, colleagues } from "./profile.ts";
+import { profileId, lookupProfile, colleagues, chartTarget } from "./profile.ts";
 import { groupCompanies } from "../companies/companies.ts";
 
 test("profile URLs accept only canonical positive safe IDs", () => {
@@ -35,4 +35,13 @@ test("colleagues prioritize a known department, then name and ID within the same
   }
   assert.deepEqual(colleagues(groupCompanies([user])[0], user), []);
   assert.deepEqual(colleagues(undefined, user), []);
+});
+
+test("chart targets identify one member, including Unassigned, or report an invalid request", () => {
+  const [company] = groupCompanies([{ id: 5, name: "Nia", company: "Labs", department: "" }]);
+  assert.equal(chartTarget(company, undefined), undefined);
+  assert.equal(chartTarget(company, "5"), 5);
+  for (const value of ["6", "", "1.0", "05", ["5", "6"]]) {
+    assert.equal(chartTarget(company, value), null);
+  }
 });

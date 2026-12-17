@@ -1,19 +1,32 @@
+import { useEffect, useRef } from "react";
 import type { User } from "../../users/get-users";
 import { Portrait } from "../../users/user-details";
 import profileStyles from "./employee-profile.module.css";
 import styles from "./org-chart.module.css";
 
-export function EmployeeNode({ employee, profileId, onSelect }: {
+export function EmployeeNode({ employee, highlighted, profileId, onSelect }: {
+  highlighted: boolean;
   employee: User;
   profileId?: string;
   onSelect: (button: HTMLButtonElement) => void;
 }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!highlighted) return;
+    const frame = requestAnimationFrame(() => {
+      button.current?.scrollIntoView({ block: "center", inline: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [highlighted]);
+
   return (
-    <button className={`${styles.employee} ${profileStyles.node}`} type="button"
+    <button ref={button} aria-current={highlighted || undefined}
+      className={`${styles.employee} ${profileStyles.node}`} type="button"
       aria-haspopup="dialog" aria-expanded={Boolean(profileId)} aria-controls={profileId}
       onClick={event => onSelect(event.currentTarget)}>
       <Portrait user={employee} />
       <span className="min-w-0 flex-1">
+        {highlighted && <span className="block text-xs font-bold">✓ Highlighted</span>}
         <span className="block font-semibold">{employee.name || "Name unavailable"}</span>
         <span className={`mt-0.5 block text-sm ${profileStyles.nodeTitle}`}>
           {employee.title || "Job title unavailable"}
