@@ -38,6 +38,6 @@ export default async function ProfilePage({ params }: Props) {
     );
   }
   const href = companyHref(profile.user.company);
-  const company = href ? groupCompanies(profile.users).find(item => `/companies/${item.key}` === href) : undefined;
+  const company = href ? groupCompanies(profile.users).find(item => companyHref(item.name) === href) : undefined;
   return <UserProfile user={profile.user} name={profile.name} company={company} />;
 }
