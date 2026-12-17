@@ -5,7 +5,8 @@ import type { User } from "../../users/get-users";
 import type { Company } from "../companies";
 import { EmployeeNode } from "./employee-node";
 import { EmployeeProfile } from "./employee-profile";
-import { ChartViewport } from "./chart-viewport";
+import { ChartViewport, type ViewportHandle } from "./chart-viewport";
+import { ProfileSource, useProfileReturn } from "../../users/profile-link";
 import styles from "./org-chart.module.css";
 
 type ProfileReturnTarget = {
@@ -87,6 +88,21 @@ export function CompanyRoster({ company, highlightedId }: { company: Company; hi
   const profileId = useId();
   const returnTarget = useRef<ProfileReturnTarget>(null);
   const selected = selectedId === undefined ? undefined : findEmployee(company, selectedId);
+  const viewport = useRef<ViewportHandle>(null);
+  const chart = useRef<HTMLElement>(null);
+  useProfileReturn(visit => {
+    if (!visit.chart || !findEmployee(company, visit.id)) return;
+    setCollapsed(visit.chart.collapsed);
+    viewport.current?.restore(visit.chart.view);
+    setSelectedId(visit.id);
+    const button = chart.current?.querySelector<HTMLButtonElement>(`[data-employee="${visit.id}"]`);
+    if (button) {
+      returnTarget.current = {
+        employeeButton: button,
+        departmentButton: button.closest("ul")?.parentElement?.querySelector("h4 button") ?? null,
+      };
+    }
+  });
 
   const closeProfile = useCallback((restoreFocus = true) => {
     setSelectedId(undefined);
@@ -115,8 +131,8 @@ export function CompanyRoster({ company, highlightedId }: { company: Company; hi
   }
 
   return (
-    <section className={styles.chart}>
-      <ChartViewport controls={
+    <section ref={chart} className={styles.chart}>
+      <ChartViewport ref={viewport} controls={
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setCollapsed([])}>Expand all</button>
           <button type="button" onClick={() => setCollapsed(company.groups.map(group => group.name))}>
@@ -142,8 +158,15 @@ export function CompanyRoster({ company, highlightedId }: { company: Company; hi
           ))}
         </ul>
       </ChartViewport>
-      {selected && <EmployeeProfile key={selected.id} id={profileId} employee={selected}
-        companyName={company.name} onClose={closeProfile} />}
+      {selected && (
+        <ProfileSource value={() => {
+          const view = viewport.current?.currentView();
+          return view ? { chart: { collapsed, view } } : {};
+        }}>
+          <EmployeeProfile key={selected.id} id={profileId} employee={selected}
+            companyName={company.name} onClose={closeProfile} />
+        </ProfileSource>
+      )}
     </section>
   );
 }

@@ -1,10 +1,21 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type Ref } from "react";
+import type { ChartView } from "../../users/profile-navigation";
 import styles from "./org-chart.module.css";
 
-export function ChartViewport({ children, controls }: { children: ReactNode; controls: ReactNode }) {
+export type ViewportHandle = { currentView: () => ChartView; restore: (view: ChartView) => void };
+
+export function ChartViewport({ children, controls, ref }: {
+  children: ReactNode; controls: ReactNode; ref: Ref<ViewportHandle>;
+}) {
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const [view, setView] = useState({ zoom: 100, left: 0, top: 0 });
+  useImperativeHandle(ref, () => ({
+    currentView: () => ({
+      zoom: view.zoom, left: viewport.current?.scrollLeft ?? 0, top: viewport.current?.scrollTop ?? 0,
+    }),
+    restore: setView,
+  }), [view.zoom]);
 
   // Apply pan offsets after the browser has laid out the scaled tree.
   useLayoutEffect(() => {

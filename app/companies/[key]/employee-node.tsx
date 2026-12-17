@@ -12,7 +12,7 @@ export function EmployeeNode({ employee, highlighted, profileId, onSelect }: {
 }) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!highlighted) return;
+    if (!highlighted || history.state?.profileVisit?.url === location.href) return;
     const frame = requestAnimationFrame(() => {
       button.current?.scrollIntoView({ block: "center", inline: "center" });
     });
@@ -20,7 +20,7 @@ export function EmployeeNode({ employee, highlighted, profileId, onSelect }: {
   }, [highlighted]);
 
   return (
-    <button ref={button} aria-current={highlighted || undefined}
+    <button ref={button} data-employee={employee.id} aria-current={highlighted || undefined}
       className={`${styles.employee} ${profileStyles.node}`} type="button"
       aria-haspopup="dialog" aria-expanded={Boolean(profileId)} aria-controls={profileId}
       onClick={event => onSelect(event.currentTarget)}>

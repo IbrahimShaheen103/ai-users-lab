@@ -3,6 +3,8 @@ import { companyHref, type Company } from "../../companies/companies";
 import type { User } from "../get-users";
 import { Portrait } from "../user-details";
 import { colleagues } from "../profile";
+import { ProfileLink } from "../profile-link";
+import { ProfileActions } from "./profile-actions";
 import styles from "./profile.module.css";
 
 function Details({ title, fields }: { title: string; fields: [string, string][] }) {
@@ -27,6 +29,7 @@ export function UserProfile({ user, name, company }: { user: User; name: string;
   const people = colleagues(company, user);
   return (
     <article className={styles.profile}>
+      <ProfileActions key={user.id} id={user.id} />
       <header className={styles.identity}>
         <Portrait key={user.id} user={user} />
         <div className="min-w-0 flex-1">
@@ -62,12 +65,12 @@ export function UserProfile({ user, name, company }: { user: User; name: string;
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {people.map(person => (
               <li key={person.id}>
-                <Link href={`/users/${person.id}`} className={`${styles.card} grid h-full gap-2 hover:underline`}>
+                <ProfileLink id={person.id} className={`${styles.card} grid h-full gap-2 hover:underline`}>
                   <Portrait user={person} />
                   <strong>{person.name || `User ${person.id}`}</strong>
                   <span className="text-sm text-foreground">{person.title || "Not available"}</span>
                   <span className="sr-only">User {person.id}</span>
-                </Link>
+                </ProfileLink>
               </li>
             ))}
           </ul>

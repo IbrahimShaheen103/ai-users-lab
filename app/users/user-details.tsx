@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { ProfileLink } from "./profile-link";
 import { useState } from "react";
 import type { User } from "./get-users";
 import styles from "./directory.module.css";
@@ -61,11 +61,10 @@ export function UserDetails({ user }: { user: User }) {
         </div>
       </dl>
       {user.email && <CopyEmail email={user.email} />}
-      <Link className="shell-control col-span-full justify-center border text-center"
-        href={`/users/${user.id}`}>
+      <ProfileLink className="shell-control col-span-full justify-center border text-center" id={user.id}>
         View full profile
         <span className="sr-only"> for {user.name || "User"} (ID {user.id})</span>
-      </Link>
+      </ProfileLink>
     </div>
   );
 }

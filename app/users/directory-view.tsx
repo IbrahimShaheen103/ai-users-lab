@@ -8,6 +8,7 @@ import { fields, type Field } from "./query";
 import { useDirectoryQuery } from "./use-directory-query";
 import { useDirectoryFocus } from "./use-directory-focus";
 import { UsersTable } from "./users-table";
+import { ProfileSource, useProfileReturn } from "./profile-link";
 import styles from "./directory.module.css";
 
 export function DirectoryView({ directory }: { directory: Directory | null }) {
@@ -15,6 +16,7 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
   const [pending, startTransition] = useTransition();
   const { query, change, count, page, pages, visible } = useDirectoryQuery(directory);
   const [expanded, setExpanded] = useState<number[]>([]);
+  useProfileReturn(visit => setExpanded(visit.expanded ?? []), directory?.users);
   const [previous, setPrevious] = useState(directory);
   if (directory !== previous) {
     setPrevious(directory);
@@ -93,8 +95,10 @@ export function DirectoryView({ directory }: { directory: Directory | null }) {
       </h2>
       {excluded > 0 && <p role="status">{excluded} records unavailable</p>}
       {count ? (
-        <UsersTable users={visible} sort={sort} order={order} onSort={sortBy}
-          expanded={expanded} toggle={toggle} />
+        <ProfileSource value={() => ({ expanded })}>
+          <UsersTable users={visible} sort={sort} order={order} onSort={sortBy}
+            expanded={expanded} toggle={toggle} />
+        </ProfileSource>
       ) : <p tabIndex={-1} ref={message}>No users match your search</p>}
       {pages > 0 && (
         <nav aria-label="Results pages" className={styles.pages}>
