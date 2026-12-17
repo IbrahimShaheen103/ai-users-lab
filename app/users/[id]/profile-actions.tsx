@@ -30,7 +30,7 @@ export function ProfileActions({ id }: { id: number }) {
   }
 
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-[var(--shell-accent)]">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--shell-accent)]">
       {origin
         ? <button className="shell-control cursor-pointer" onClick={() => history.back()}>{origin}</button>
         : <Link className="shell-control" href="/users">Back to Users</Link>}

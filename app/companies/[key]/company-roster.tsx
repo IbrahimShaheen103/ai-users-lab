@@ -10,8 +10,8 @@ import { ProfileSource, useProfileReturn } from "../../users/profile-link";
 import styles from "./org-chart.module.css";
 
 type ProfileReturnTarget = {
-  employeeButton: HTMLButtonElement;
-  departmentButton: HTMLButtonElement | null;
+  employee: React.RefObject<HTMLButtonElement | null>;
+  department: React.RefObject<HTMLButtonElement | null>;
 };
 
 function Elbow() {
@@ -23,17 +23,18 @@ function Elbow() {
   );
 }
 
-function Department({ group, expanded, toggle, selectedId, highlightedId, profileId, onSelect }: {
+function Department({ group, expanded, toggle, selectedId, highlightedId, profileId, onSelect, target }: {
   highlightedId?: number;
   group: Company["groups"][number];
   expanded: boolean;
   toggle: () => void;
   selectedId?: number;
   profileId: string;
-  onSelect: (employee: User, target: ProfileReturnTarget) => void;
+  onSelect: (employee: User) => void;
+  target: ProfileReturnTarget;
 }) {
   const listId = useId();
-  const departmentButton = useRef<HTMLButtonElement>(null);
+  const active = group.employees.some(person => person.id === selectedId);
 
   return (
     <li>
@@ -44,7 +45,7 @@ function Department({ group, expanded, toggle, selectedId, highlightedId, profil
       </svg>
       <h4 className={styles.row}>
         <Elbow />
-        <button ref={departmentButton} className={styles.department} type="button" aria-expanded={expanded}
+        <button ref={active ? target.department : null} className={styles.department} type="button" aria-expanded={expanded}
           aria-controls={listId} onClick={toggle}>
           <span className="min-w-0 flex-1">{group.name ?? "Unassigned"}</span>
           <span className={styles.count}>
@@ -63,10 +64,7 @@ function Department({ group, expanded, toggle, selectedId, highlightedId, profil
               <Elbow />
               <EmployeeNode employee={employee} highlighted={employee.id === highlightedId}
                 profileId={employee.id === selectedId ? profileId : undefined}
-                onSelect={employeeButton => onSelect(employee, {
-                  employeeButton,
-                  departmentButton: departmentButton.current,
-                })} />
+                selectedRef={target.employee} onSelect={() => onSelect(employee)} />
             </div>
           </li>
         ))}
@@ -86,41 +84,30 @@ export function CompanyRoster({ company, highlightedId }: { company: Company; hi
   const [collapsed, setCollapsed] = useState<(string | null)[]>([]);
   const [selectedId, setSelectedId] = useState<number>();
   const profileId = useId();
-  const returnTarget = useRef<ProfileReturnTarget>(null);
+  const employee = useRef<HTMLButtonElement>(null);
+  const department = useRef<HTMLButtonElement>(null);
   const selected = selectedId === undefined ? undefined : findEmployee(company, selectedId);
   const viewport = useRef<ViewportHandle>(null);
-  const chart = useRef<HTMLElement>(null);
   useProfileReturn(visit => {
-    if (!visit.chart || !findEmployee(company, visit.id)) return;
+    if (!visit.chart) return;
     setCollapsed(visit.chart.collapsed);
     viewport.current?.restore(visit.chart.view);
-    setSelectedId(visit.id);
-    const button = chart.current?.querySelector<HTMLButtonElement>(`[data-employee="${visit.id}"]`);
-    if (button) {
-      returnTarget.current = {
-        employeeButton: button,
-        departmentButton: button.closest("ul")?.parentElement?.querySelector("h4 button") ?? null,
-      };
-    }
+    setSelectedId(findEmployee(company, visit.id)?.id);
   });
 
   const closeProfile = useCallback((restoreFocus = true) => {
     setSelectedId(undefined);
-    const target = returnTarget.current;
-    returnTarget.current = null;
-    if (!restoreFocus || !target) return;
-    const { employeeButton, departmentButton } = target;
-    const focusTarget = employeeButton.getClientRects().length ? employeeButton : departmentButton;
+    if (!restoreFocus) return;
+    const focusTarget = employee.current?.getClientRects().length ? employee.current : department.current;
     focusTarget?.focus({ preventScroll: true });
     focusTarget?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, []);
 
-  function selectEmployee(employee: User, target: ProfileReturnTarget) {
+  function selectEmployee(employee: User) {
     if (employee.id === selectedId) {
       closeProfile();
       return;
     }
-    returnTarget.current = target;
     setSelectedId(employee.id);
   }
 
@@ -131,7 +118,7 @@ export function CompanyRoster({ company, highlightedId }: { company: Company; hi
   }
 
   return (
-    <section ref={chart} className={styles.chart}>
+    <section className={styles.chart}>
       <ChartViewport ref={viewport} controls={
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setCollapsed([])}>Expand all</button>
@@ -152,6 +139,7 @@ export function CompanyRoster({ company, highlightedId }: { company: Company; hi
         <ul className={`${styles.stack} ${styles.departments}`}>
           {company.groups.map(group => (
             <Department key={group.name ?? ""} group={group} highlightedId={highlightedId}
+              target={{ employee, department }}
               expanded={!collapsed.includes(group.name)}
               toggle={() => toggle(group.name)} selectedId={selectedId} profileId={profileId}
               onSelect={selectEmployee} />

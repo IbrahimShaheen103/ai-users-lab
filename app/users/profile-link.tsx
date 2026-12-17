@@ -51,6 +51,7 @@ export function useProfileReturn(restore: (visit: Visit) => void, users?: { id: 
     const frame = requestAnimationFrame(() => {
       const links = document.querySelectorAll<HTMLElement>(`[data-profile="${visit.id}"]`);
       const link = Array.from(links).find(item => item.getClientRects().length);
+      if (link?.closest('[role="dialog"]')) link.scrollIntoView({ block: "nearest" });
       window.scrollTo(0, visit.top);
       link?.focus({ preventScroll: true });
     });
