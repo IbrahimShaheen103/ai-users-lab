@@ -10,5 +10,5 @@ export function lookupProfile(directory: Directory | null, id: number) {
   if (!directory.users.length) return { status: "empty" } as const;
   const user = directory.users.find(person => person.id === id);
   if (!user) return { status: "missing" } as const;
-  return { status: "found", user, users: directory.users } as const;
+  return { status: "found", user, name: user.name || `User ${id}`, users: directory.users } as const;
 }

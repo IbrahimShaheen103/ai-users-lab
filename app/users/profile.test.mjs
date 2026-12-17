@@ -17,3 +17,7 @@ test("lookup distinguishes same-name users, excluded IDs, empty and failed loads
   assert.equal(lookupProfile({ users: [], excluded: 0 }, 7).status, "empty");
   assert.equal(lookupProfile(null, 7).status, "failed");
 });
+
+test("an unnamed user has the same identity in the heading and page title", () => {
+  assert.equal(lookupProfile({ users: [{ id: 9, name: "" }] }, 9).name, "User 9");
+});

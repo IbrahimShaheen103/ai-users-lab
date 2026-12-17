@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUsers } from "../get-users";
 import { lookupProfile, profileId } from "../profile";
+import { companyHref, groupCompanies } from "../../companies/companies";
+import { UserProfile } from "./user-profile";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -17,7 +19,7 @@ const loadProfile = cache(async (value: string) => {
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
   const profile = await loadProfile(id);
-  return { title: profile.user?.name || `User ${id}` };
+  return { title: profile.name ?? "User profile" };
 }
 
 export default async function ProfilePage({ params }: Props) {
@@ -35,5 +37,7 @@ export default async function ProfilePage({ params }: Props) {
       </>
     );
   }
-  return <h1>{profile.user.name || `User ${profile.user.id}`}</h1>;
+  const href = companyHref(profile.user.company);
+  const company = href ? groupCompanies(profile.users).find(item => `/companies/${item.key}` === href) : undefined;
+  return <UserProfile user={profile.user} name={profile.name} company={company} />;
 }
