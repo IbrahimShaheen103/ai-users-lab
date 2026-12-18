@@ -35,6 +35,13 @@
       "source": "amElnagdy/review-skills",
       "sourceType": "github"
     },
+    "delegate-setup": {
+      "commit": "b61f641b8a84a8be7659de9818cabefbb0e2eefb",
+      "computedHash": "2c56f1295c243c3a0e6f357175819e0948e8e11357d6134e685931fdbb429c97",
+      "skillPath": "skills/delegate-setup/SKILL.md",
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github"
+    },
     "domain-modeling": {
       "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
       "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
@@ -68,6 +75,13 @@
       "computedHash": "317f803d6c930c75f90f332c17fa841f6484b1b4e7b533c3a18bb04e4ce488bc",
       "skillPath": "skills/engineering/implement/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "opencode-delegate": {
+      "commit": "b61f641b8a84a8be7659de9818cabefbb0e2eefb",
+      "computedHash": "9d9f6d70ce88a5a72a5505f01ce7a21b10c3df5a4daf12accf13b75fd2f806aa",
+      "skillPath": "skills/opencode-delegate/SKILL.md",
+      "source": "amElnagdy/delegate-skills",
       "sourceType": "github"
     },
     "setup-matt-pocock-skills": {

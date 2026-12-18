@@ -1,0 +1,27 @@
+{
+  "version": "delegate-fleet.v1",
+  "lanes": {
+    "ui": {
+      "implementer": "opencode",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+    "feature": {
+      "implementer": "opencode",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+    "tests": {
+      "implementer": "copilot"
+    },
+    "bugfix": {
+      "implementer": "opencode",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+    "review": {
+      "implementer": "codex"
+    },
+    "refactor": {
+      "implementer": "opencode",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    }
+  }
+}
