@@ -291,3 +291,37 @@ test('a close comparison requires known single-agent identity', () => {
   input.workflows[1].mode='multi';
   assert.equal(buildScorecard(input).decision.winner,'A');
 });
+
+test('a substitute mandatory gate cannot qualify a run or decide the comparison', () => {
+  const input = approved();
+  for (const run of input.workflows[1].attempts) {
+    run.gates.find(g => g.id === 'playwright').substitute = true;
+  }
+  const report = buildScorecard(input);
+  assert.equal(report.decision.winner, null);
+  assert.equal(report.workflows[1].summary.successfulAttempts, 0);
+  assert.ok(report.missingEvidence.some(reason => reason.includes('playwright')));
+});
+
+test('duplicate defect IDs count once within each attempt, never across attempts', () => {
+  const input = approved();
+  for (const run of input.workflows[1].attempts) {
+    const finding = { id: 'same', severity: 'major', status: 'fixed' };
+    run.defects = [finding, { ...finding }];
+  }
+  const arm = buildScorecard(input).workflows[1];
+  assert.equal(arm.attempts[0].defectSummary.weighted, 5);
+  assert.equal(arm.summary.defects.total, 3);
+  assert.equal(arm.summary.defects.weighted, 15);
+});
+
+test('conflicting duplicate defects cannot conceal an open blocker', () => {
+  const input = approved();
+  input.workflows[1].attempts[0].defects = [
+    { id: 'same', severity: 'major', status: 'fixed' },
+    { id: 'same', severity: 'critical', status: 'open' },
+  ];
+  const report = buildScorecard(input);
+  assert.equal(report.decision.winner, null);
+  assert.equal(report.workflows[1].attempts[0].defectSummary.blockingCriticalOpen, 1);
+});

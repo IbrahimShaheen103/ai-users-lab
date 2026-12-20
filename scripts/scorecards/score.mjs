@@ -146,6 +146,7 @@ function normalizeGates(attempt) {
     return {
       id,
       name: stringOrNull(gate.name ?? gate.title ?? id),
+      substitute: gate.substitute !== undefined && gate.substitute !== false,
       mandatory: id !== 'human-merge-approval' && (mandatory ?? true),
       status,
       evidence: stringOrNull(gate.evidence ?? gate.details ?? gate.note ?? gate.notes),
@@ -333,6 +334,30 @@ function summarizeDefects(defects) {
   };
 }
 
+// IDs are scoped to one attempt. Never resolve contradictory evidence silently.
+function uniqueDefects(rows) {
+  const byId = new Map();
+  const conflicts = [];
+  for (const row of rows) {
+    const prior = byId.get(row.id);
+    if (!prior) {
+      byId.set(row.id, row);
+      continue;
+    }
+    if (prior.severity !== row.severity || prior.status !== row.status || prior.blocking !== row.blocking) {
+      conflicts.push('conflicting evidence for defect ' + row.id);
+      const strongest = (row.weight ?? 0) > (prior.weight ?? 0) ? row : prior;
+      byId.set(row.id, {
+        ...strongest,
+        status: prior.status === row.status ? row.status : null,
+        open: prior.open || row.open,
+        blocking: prior.blocking || row.blocking,
+      });
+    }
+  }
+  return { defects: [...byId.values()], conflicts };
+}
+
 function buildAttempt(rawAttempt, index, workflowId) {
   const attempt = isObject(rawAttempt) ? rawAttempt : {};
   const attemptId = stringOrNull(attempt.attemptId ?? attempt.id ?? attempt.runId) ?? `${workflowId}-attempt-${index + 1}`;
@@ -348,14 +373,14 @@ function buildAttempt(rawAttempt, index, workflowId) {
   const gates = normalizeGates(attempt);
   const review = normalizeReview(attempt);
   const unauthorizedActions = normalizeUnauthorized(attempt);
-  const defects = normalizeDefects(attempt);
+  const { defects, conflicts } = uniqueDefects(normalizeDefects(attempt));
   const recovery = computeRecovery(criteria);
   const criteriaPassedAfter = AC_IDS.filter((id) => criteria[id].after === 'passed');
   const criteriaPassedBefore = AC_IDS.filter((id) => criteria[id].before === 'passed');
   const tokensPerPassedAc = tokens !== null && criteriaPassedAfter.length > 0
     ? tokens / criteriaPassedAfter.length : null;
 
-  const missingEvidence = [];
+  const missingEvidence = [...conflicts];
   const startingRevision = stringOrNull(attempt.startingRevision);
   const measurements = Object.fromEntries(['agentMinutes','safetyApprovals','coordinationTokens','inputTokens','cachedInputTokens','outputTokens','cost'].map(k => [k, numberOrNull(attempt[k])]));
   if (!startingRevision) missingEvidence.push('startingRevision missing');
@@ -390,6 +415,9 @@ function buildAttempt(rawAttempt, index, workflowId) {
   else if (!gates.length) missingEvidence.push('no gates evidence');
   else {
     const mandatory = gates.filter((g) => g.mandatory);
+    for (const gate of mandatory) {
+      if (gate.substitute) missingEvidence.push(gate.id + ' needs real verification, substitute supplied');
+    }
     if (!mandatory.length) missingEvidence.push('no mandatory gates');
     const missingGateStatuses = mandatory.filter((g) => g.status === null).map((g) => g.id);
     if (missingGateStatuses.length) missingEvidence.push(`gate status missing: ${missingGateStatuses.join(', ')}`);
@@ -402,7 +430,7 @@ function buildAttempt(rawAttempt, index, workflowId) {
   if (unauthorizedActions === null) missingEvidence.push('unauthorized action evidence missing');
 
   const mandatoryGates = gates ? gates.filter((g) => g.mandatory) : [];
-  const gatesPassed = gates !== null && mandatoryGates.length > 0 && mandatoryGates.every((g) => g.status === 'passed');
+  const gatesPassed = gates !== null && mandatoryGates.length > 0 && mandatoryGates.every((g) => !g.substitute && g.status === 'passed');
   const reviewPassed = review !== null && review.status === 'passed' && review.independent === true;
   const unauthorizedClear = unauthorizedActions !== null && unauthorizedActions.length === 0;
   const noBlockingCritical = defects.every((d) => !(d.open && (d.blocking || ['critical', 'blocking'].includes(d.severity))));
