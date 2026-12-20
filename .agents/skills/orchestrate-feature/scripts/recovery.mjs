@@ -19,16 +19,18 @@ export function save(dir,s) {
 }
 export function decide(s,live) {
   if(live.running!==false) return 'wait'
-  if(live.verified===true && live.head===s.revision && s.state==='completed') return 'skip'
-  if(live.head!==s.revision || !live.inspected || !live.dependenciesReady ||
-     !live.authorized || s.pending.length || s.blockers.length || ['authentication','conflict'].includes(s.failure)) return 'blocked'
-  if(s.extension && live.extensionApproval!==s.extension.approval) return 'blocked'
-  if(s.failure==='network') return s.networkRetries===0 && live.delayElapsed && !live.partial ? 'retry-network':'blocked'
-  if(s.state==='failed' || s.failure==='verification') {
-    const limit=s.extension?.limit??2
-    if(s.corrections.length>=limit || !live.hypothesis) return 'blocked'
-    return 'correct'
-  }
-  if(s.state==='completed' || live.partial || s.state==='verifying') return 'reconcile'
+  if(live.head!==s.revision || live.inspected!==true || live.dependenciesReady!==true ||
+     live.authorized!==true || s.pending.length || s.blockers.length ||
+     ['authentication','conflict'].includes(s.failure)) return 'blocked'
+  const limit=s.extension?.limit??2
+  if(!Number.isInteger(limit) || limit<2 || (s.extension &&
+    (!s.extension.approval || live.extensionApproval!==s.extension.approval))) return 'blocked'
+  if(s.state==='completed' && live.verified===true && !live.partial) return 'skip'
+  if(s.state==='completed' || s.state==='verifying') return 'reconcile'
+  if(s.corrections.length>=limit) return 'blocked'
+  if(live.partial) return 'reconcile'
+  if(s.failure==='network') return s.networkRetries===0 && live.delayElapsed ? 'retry-network':'blocked'
+  if(s.state==='failed' || s.failure==='verification' || s.corrections.length>0)
+    return live.hypothesis ? 'correct' : 'blocked'
   return 'ready'
 }

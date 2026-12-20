@@ -16,7 +16,7 @@ export function schedule({role,active,candidates,done}) {
     if(done.includes(task)) return {task,state:'completed'}
     if(b.dependencies.some(d=>!done.includes(d))) return {task,state:'blocked'}
     if(busy.some(w=>overlap(w,b))) return {task,state:'reserved'}
-    if(!c.approved || c.observed!==c.approved || c.head!==b.revision ||
+    if(b.remaining===0 || !c.approved || c.observed!==c.approved || c.head!==b.revision ||
        !['trusted','authenticated','available','bounded','clean','authorized'].every(k=>c[k]===true))
       return {task,state:'paused'}
     if(busy.length>=3) return {task,state:'queued'}

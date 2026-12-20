@@ -27,3 +27,14 @@ test('dependency permission, authentication and transient failures',()=>{
   assert.equal(decide({...s,failure:'authentication'},live),'blocked')
   for(const n of [0,1]) assert.equal(decide({...s,failure:'network',networkRetries:n},{...live,delayElapsed:true}),n?'blocked':'retry-network')
 })
+
+test('pending approvals take priority over a matching completion',()=>{
+  assert.equal(decide({...s,state:'completed',pending:['approval']},{...live,verified:true}),'blocked')
+})
+test('interruption cannot reset a correction limit',()=>{
+  const record={...s,corrections:['a','b']}
+  assert.equal(decide(record,{...live,hypothesis:'retry'}),'blocked')
+  const extended={...record,extension:{limit:3,approval:'decision-1'}}
+  assert.equal(decide(extended,live),'blocked')
+  assert.equal(decide(extended,{...live,hypothesis:'retry',extensionApproval:'decision-1'}),'correct')
+})

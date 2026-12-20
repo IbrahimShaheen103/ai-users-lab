@@ -19,3 +19,9 @@ test('no recursive scheduling or missing objective',()=>{
 test('unavailable CLI or unauthorized switch pauses only affected work',()=>{
   assert.deepEqual(run([{...candidate('x'),available:false},{...candidate('y'),observed:'changed'},candidate('z')]),['paused','paused','dispatch'])
 })
+
+test('exhausted task cannot dispatch',()=>{
+  const x=candidate('a')
+  x.brief.remaining=0
+  assert.deepEqual(run([x]),['paused'])
+})
