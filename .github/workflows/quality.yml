@@ -40,8 +40,20 @@ jobs:
       - run: npm run lint
       - run: npx next typegen
       - run: npx tsc --noEmit
-      - run: node --test --test-isolation=none "app/**/*.test.mjs"
+      - run: node --test --test-isolation=none "app/**/*.test.mjs" "scripts/scorecards/*.test.mjs" ".agents/skills/orchestrate-feature/scripts/*.test.mjs"
       - name: Build production (PR, manual, master)
         if: github.event_name != 'push' || github.ref == 'refs/heads/master'
         run: npm run build
-      # Add browser regression steps here during baseline preparation (Lab 04).
+      - name: Controlled production journeys
+        if: github.event_name != 'push' || github.ref == 'refs/heads/master'
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.event_name != 'push' || github.ref == 'refs/heads/master')
+        with:
+          name: browser-evidence-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

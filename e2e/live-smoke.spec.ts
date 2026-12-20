@@ -22,4 +22,5 @@ test("@live-smoke DummyJSON and production app remain reachable", async ({ page 
 
   await page.goto("/users");
   await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Showing \d+ of [1-9]\d* users/ })).toBeVisible();
 });

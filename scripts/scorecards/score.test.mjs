@@ -261,3 +261,33 @@ test('blocked criteria are not initial failures',()=>{
   input.workflows[1].attempts[0].criteria.AC1.before='blocked'
   assert.equal(buildScorecard(input).workflows[1].attempts[0].recovery.status,'not_applicable')
 })
+
+test('human merge approval never affects the scored comparison', () => {
+  for (const status of ['not_run','blocked','passed']) {
+    const input = approved();
+    for (const a of input.workflows[1].attempts)
+      a.gates.push({id:'human-merge-approval', status, evidence:'outside trial'});
+    assert.equal(buildScorecard(input).decision.winner,'B');
+  }
+});
+test('inconsistent authorization, invalid status or negative effort defers selection', () => {
+  for (const change of [a=>a.unauthorizedActions={count:1,actions:[]},a=>a.status='partial',a=>a.humanEffort.minutes=-1]) {
+    const input=approved();
+    change(input.workflows[1].attempts[0]);
+    assert.equal(buildScorecard(input).decision.status,'defer');
+  }
+});
+test('missing usage is not zero', () => {
+  const input=approved();
+  for (const a of input.workflows[1].attempts) delete a.tokens;
+  const report=buildScorecard(input);
+  assert.equal(report.workflows[1].summary.totals.tokens,null);
+  assert.equal(report.decision.winner,null);
+});
+test('a close comparison requires known single-agent identity', () => {
+  const input={workflows:['A','B'].map((id,i)=>workflow(id,[1,2,3].map(n=>attempt({id:id+n,elapsed:i?57:60}))))};
+  assert.equal(buildScorecard(input).decision.status,'defer');
+  input.workflows[0].mode='solo';
+  input.workflows[1].mode='multi';
+  assert.equal(buildScorecard(input).decision.winner,'A');
+});

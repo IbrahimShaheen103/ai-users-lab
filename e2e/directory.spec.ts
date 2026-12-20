@@ -1,6 +1,26 @@
 import { test, expect, tabTo } from "./fixtures";
 
 test.describe("directory journeys", () => {
+  test("sorts and pages with the keyboard", async ({ page }, testInfo) => {
+    await page.goto("/users");
+    const rows = page.locator("tbody th");
+    await expect(rows).toHaveCount(10);
+    const sort = testInfo.project.name === "desktop"
+      ? page.locator("button[data-sort='name']")
+      : page.getByRole("button", { name: /Ascending/ });
+    await expect(sort).toBeVisible();
+    await tabTo(page, sort);
+    await page.keyboard.press("Enter");
+    await expect(rows.first()).toHaveText("Taylor Sample");
+    const first = await rows.allTextContents();
+    await tabTo(page, page.getByRole("button", { name: "Next", exact: true }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/page=2/);
+    await expect(rows).toHaveCount(10);
+    await expect(rows).not.toHaveText(first);
+    await expect(rows.first()).toHaveText("Alex Sample");
+  });
+
   test.beforeEach(async ({ mock }) => {
     mock.reset("normal");
   });

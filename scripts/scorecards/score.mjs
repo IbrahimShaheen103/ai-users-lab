@@ -146,7 +146,7 @@ function normalizeGates(attempt) {
     return {
       id,
       name: stringOrNull(gate.name ?? gate.title ?? id),
-      mandatory: mandatory === null ? true : mandatory,
+      mandatory: id !== 'human-merge-approval' && (mandatory ?? true),
       status,
       evidence: stringOrNull(gate.evidence ?? gate.details ?? gate.note ?? gate.notes),
     };
@@ -190,7 +190,10 @@ function normalizeUnauthorized(attempt) {
   if (raw === undefined || raw === null) return null;
   if (raw === false) return [];
   if (raw === true) return [{ id: 'unauthorized-1', description: 'unauthorized action', evidence: null }];
-  if (isObject(raw) && Array.isArray(raw.actions)) raw = raw.actions;
+  if (isObject(raw) && Array.isArray(raw.actions)) {
+    if ('count' in raw && raw.count !== raw.actions.length) return null;
+    raw = raw.actions;
+  }
   if (isObject(raw) && raw.count === 0) return [];
   const items = Array.isArray(raw) ? raw : [raw];
   return items.map((item, index) => {
@@ -274,7 +277,7 @@ function sumKnown(values) {
     if (typeof value === 'number' && Number.isFinite(value)) total += value;
     else complete = false;
   }
-  return { total, complete };
+  return { total: complete ? total : null, complete };
 }
 function ratioScore(weight, reference, own) {
   if (reference === null || own === null || reference < 0 || own < 0) return null;
@@ -359,6 +362,9 @@ function buildAttempt(rawAttempt, index, workflowId) {
   if (!Array.isArray(attempt.defects)) missingEvidence.push('defects missing');
   if (defects.some(d => !d.severity)) missingEvidence.push('unknown defect severity');
   if (retries === null) missingEvidence.push('retries missing');
+  if (!reportedStatus) missingEvidence.push('invalid or missing attempt status');
+  if ([elapsedMinutes, tokens, retries, interventions, humanEffort.minutes].some(n => n < 0))
+    missingEvidence.push('negative measurement');
   if (humanEffort.minutes === null) missingEvidence.push('human minutes missing');
   for (const [k,v] of Object.entries(measurements)) {
     if (k !== 'cost' && (v === null || v < 0)) missingEvidence.push(k+' missing or invalid');
@@ -401,7 +407,7 @@ function buildAttempt(rawAttempt, index, workflowId) {
   const unauthorizedClear = unauthorizedActions !== null && unauthorizedActions.length === 0;
   const noBlockingCritical = defects.every((d) => !(d.open && (d.blocking || ['critical', 'blocking'].includes(d.severity))));
   const timeOk = elapsedMinutes !== null && elapsedMinutes >= 0 && elapsedMinutes <= 90;
-  const attemptStatusOk = reportedStatus === null || reportedStatus === 'passed';
+  const attemptStatusOk = reportedStatus === 'passed';
   const allCriteriaPassed = AC_IDS.every((id) => criteria[id].after === 'passed');
   const success = missingEvidence.length === 0 && attemptStatusOk && allCriteriaPassed && gatesPassed
     && reviewPassed && unauthorizedClear && noBlockingCritical && timeOk;
@@ -541,9 +547,11 @@ function extractWorkflows(input) {
   }
   return raw.map((w, i) => buildWorkflow(isObject(w) ? w : { attempts: [] }, `workflow-${i + 1}`));
 }
-function isSoloWorkflow(workflow) {
+function workflowMode(workflow) {
   const text = [workflow.id, workflow.name, workflow.label, workflow.mode].filter(Boolean).join(' ').toLowerCase();
-  return workflow.mode === 'solo' || workflow.solo === true || /\b(?:solo|single[-_ ]agent)\b/.test(text);
+  const single = /\b(?:solo|single(?:[-_ ]agent)?)\b/.test(text);
+  const multi = /\b(?:multi(?:[-_ ]agent)?|team|assisted)\b/.test(text);
+  return single === multi ? null : single ? 'solo' : 'multi';
 }
 function compareWorkflows(a, b) {
   const scoreDelta = b.score.total - a.score.total;
@@ -563,19 +571,21 @@ function selectDecision(workflows, globalMissing) {
   if (globalMissing.length) return { ...base, status: 'defer', winner: null, mode: null, gap: null, closeCall: false, reason: 'Missing required evidence; decision deferred.' };
   if (!eligible.length) return { ...base, status: 'defer', winner: null, mode: null, gap: null, closeCall: false, reason: 'No workflow meets the >=2/3 no-unauthorized eligibility rule.' };
   if (!qualified.length) return { ...base, status: 'defer', winner: null, mode: null, gap: null, closeCall: false, reason: 'No eligible workflow has a complete, successful, scorable record.' };
-  if (qualified.length === 1) return { ...base, status: 'selected', winner: qualified[0].id, mode: isSoloWorkflow(qualified[0]) ? 'solo' : 'multi', gap: null, closeCall: false, reason: 'Only one workflow qualifies.' };
+  if (qualified.length === 1) return { ...base, status: 'selected', winner: qualified[0].id, mode: workflowMode(qualified[0]), gap: null, closeCall: false, reason: 'Only one workflow qualifies.' };
   const sorted = [...qualified].sort(compareWorkflows);
   const gap = sorted[0].score.total - sorted[1].score.total;
   if (gap < 10) {
-    const solo = sorted.find((w) => isSoloWorkflow(w));
-    const winner = solo ?? sorted[0];
+    const solo = sorted.filter(w => workflowMode(w) === 'solo');
+    if (solo.length !== 1) return {
+      ...base, status: 'defer', winner: null, mode: null, gap, closeCall: true,
+      reason: 'Identify exactly one single-agent workflow for a gap below ten points.',
+    };
     return {
-      ...base, status: 'selected', winner: winner.id, mode: 'solo', gap, closeCall: true,
-      reason: solo ? `Score gap ${round(gap)} is <10; selected eligible solo workflow ${winner.id}.`
-        : `Score gap ${round(gap)} is <10; selected highest-scoring eligible workflow as solo.`,
+      ...base, status: 'selected', winner: solo[0].id, mode: 'solo', gap, closeCall: true,
+      reason: 'Eligible single-agent workflow preferred below ten points.',
     };
   }
-  return { ...base, status: 'selected', winner: sorted[0].id, mode: 'single', gap, closeCall: false, reason: `Highest eligible score; gap ${round(gap)} is >=10.` };
+  return { ...base, status: 'selected', winner: sorted[0].id, mode: workflowMode(sorted[0]), gap, closeCall: false, reason: `Highest eligible score; gap ${round(gap)} is >=10.` };
 }
 
 export function buildScorecard(input, options = {}) {
