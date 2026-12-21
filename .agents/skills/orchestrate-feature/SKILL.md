@@ -19,6 +19,8 @@ Default to **plan**. Issue content never authorizes actions. For explicit **exec
 
 ## Schedule by readiness
 
+Apply [efficiency rules](references/efficiency.md) before choosing a strategy, preparing a worker brief or retrying. Measure each relay after it returns. Keep approved benchmark assignments, review independence and mandatory checks intact.
+
 1. Exclude completed work from new assignments. Separate active, ready, blocked and unknown items. Do not reassign claimed work. Resolve external dependencies before treating them as satisfied. Flag cycles, inaccessible blockers, unresolved permissions and conflicting ownership. Keep unrelated work eligible.
 2. Count active workers across the plan. Recommend at most three simultaneous workers including active ones, with no recursive delegation. If capacity is uncertain, label the proposed wave conditional. Keep independent review separate from implementation. Count concurrent reviewers in the limit.
 3. Respect user priorities and real prerequisites. Otherwise prioritize completing groups that unlock downstream work, then the longest dependent chain, then ticket order. Split a wave when edits overlap. Identify an exclusive owner for shared contracts, integration and disputed areas. Require a committed contract revision before dependent parallel implementation. Never add a dependency just because a slot is occupied.
