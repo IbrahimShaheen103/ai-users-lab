@@ -1,6 +1,6 @@
 # Day 1 baseline and evidence
 
-Use the SHA pinned in [Lab 04](https://github.com/IbrahimShaheen103/ai-users-lab/issues/49) after the integrated checks and the skill exercise. Stop if there is no verified pin. No Saved Lists implementation belongs in that snapshot.
+Use the SHA pinned in [Lab 04](https://github.com/IbrahimShaheen103/ai-users-lab/issues/49#issuecomment-7911147255) after the integrated checks and the skill exercise: `c143c7b2b5ee697a263f84c392004853828dac2e`. That revision includes the validated orchestrate-feature efficiency skill from PR #71. Stop if there is no verified pin. No Saved Lists implementation belongs in that snapshot.
 
 ## Identical pilot inputs
 
