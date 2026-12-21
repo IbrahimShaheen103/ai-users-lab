@@ -1,3 +1,4 @@
+import "./saved-journeys";
 import { test, expect, tabTo } from "./fixtures";
 
 test.describe("directory journeys", () => {

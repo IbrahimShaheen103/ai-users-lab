@@ -4,6 +4,7 @@ import type { User } from "../get-users";
 import { Portrait } from "../user-details";
 import { colleagues } from "../profile";
 import { ProfileLink } from "../profile-link";
+import { Favorite, Memberships } from "../../saved/controls";
 import { ProfileActions } from "./profile-actions";
 import styles from "./profile.module.css";
 
@@ -38,6 +39,7 @@ export function UserProfile({ user, name, company }: { user: User; name: string;
           {chart && <Link className="underline underline-offset-4" href={chart}>{company.name}</Link>}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Favorite id={user.id} name={name} />
           {user.email && <a className="shell-control border" href={`mailto:${user.email}`}>Email</a>}
           {user.phone && <a className="shell-control border" href={`tel:${user.phone.replace(/[^+0-9]/g, "")}`}>Call</a>}
           {chart && (
@@ -47,6 +49,7 @@ export function UserProfile({ user, name, company }: { user: User; name: string;
           )}
         </div>
       </header>
+      <div className={styles.card}><Memberships id={user.id} name={name} /></div>
       <div className="grid gap-5 md:grid-cols-2">
         <Details title="Contact information" fields={[
           ["Email", user.email], ["Phone", user.phone], ["Location", location],

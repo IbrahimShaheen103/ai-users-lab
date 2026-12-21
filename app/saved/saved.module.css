@@ -1,0 +1,67 @@
+﻿.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.row > * { max-width: 100%; }
+.row input[name] { min-width: 0; }
+.row :is(button, label), .favorite { cursor: pointer; }
+.row label { overflow-wrap: anywhere; }
+.row input[type="checkbox"] {
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  accent-color: var(--shell-accent);
+}
+
+.row input:focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 3px;
+}
+
+.favorite {
+  gap: 0.35rem;
+  color: var(--shell-accent);
+  justify-content: center;
+}
+
+.favorite[aria-pressed="true"], .row label:has(:checked) {
+  background: var(--shell-active);
+  color: var(--shell-accent);
+}
+
+.memberships {
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.memberships legend {
+  font-weight: 650;
+  padding-bottom: 0.5rem;
+}
+
+.card, .dialog {
+  border-radius: 1rem;
+  border: 1px solid var(--shell-border);
+  background: var(--shell-surface);
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shell-shadow);
+}
+
+.card li {
+  border-top: 1px solid var(--shell-border);
+  padding-block: 0.75rem;
+  justify-content: space-between;
+}
+
+.dialog {
+  margin: auto;
+  width: min(26rem, 90vw);
+  color: var(--foreground);
+}
+
+.dialog::backdrop { background: rgb(0 0 0 / 50%); }

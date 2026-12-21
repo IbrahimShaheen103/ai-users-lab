@@ -83,6 +83,7 @@ const primaryLinks = [
   { href: "/", label: "Home" },
   { href: "/users", label: "Users" },
   { href: "/companies", label: "Companies" },
+  { href: "/saved", label: "Saved Lists" },
   { href: "/about", label: "About" },
 ] as const;
 

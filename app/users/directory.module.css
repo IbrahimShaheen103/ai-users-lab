@@ -89,6 +89,12 @@
 .table thead th:last-child { width: 9.5rem; border-top-right-radius: 1rem; }
 .table thead th:nth-child(2) { width: 33%; }
 .table tbody :is(th, td) { border-top: 1px solid var(--shell-border); }
+.table tbody td:last-child:not(.detailCell) > button {
+  width: 100%;
+  padding-inline: 0.375rem;
+}
+.table tbody td:last-child > button + button { margin-top: 0.5rem; }
+.table tbody input[type="checkbox"] { min-width: 20px; min-height: 20px; }
 .table tbody:hover { background: var(--shell-hover); }
 .table .detailCell { background: var(--shell-footer); padding: 1.25rem; }
 
