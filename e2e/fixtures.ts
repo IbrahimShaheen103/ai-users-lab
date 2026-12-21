@@ -1,7 +1,7 @@
 import http from "node:http";
 import { test as base, expect } from "@playwright/test";
 
-type Scenario = "normal" | "empty" | "failure" | "recovery";
+type Scenario = "normal" | "empty" | "failure" | "recovery" | "ahmed" | "omit" | "http500";
 
 interface User {
   id: number;
@@ -126,9 +126,9 @@ export const test = base.extend<{ mock: MockControl }>({
     const server = http.createServer((request, response) => {
       const url = new URL(request.url ?? "/", `http://127.0.0.1:${PORT}`);
 
-      if (scenario === "failure" || remainingFailures > 0) {
+      if (scenario === "http500" || scenario === "failure" || remainingFailures > 0) {
         if (remainingFailures > 0) remainingFailures -= 1;
-        response.writeHead(503, { "content-type": "application/json" });
+        response.writeHead(scenario === "http500" ? 500 : 503, { "content-type": "application/json" });
         response.end(JSON.stringify({ message: "Synthetic upstream failure" }));
         return;
       }
@@ -158,12 +158,15 @@ export const test = base.extend<{ mock: MockControl }>({
       if (url.pathname === "/users") {
         const skip = Number(url.searchParams.get("skip") ?? 0);
         const limit = Number(url.searchParams.get("limit") ?? 0);
-        const slice = limit === 0 ? users : users.slice(skip, skip + limit);
+        const directory = scenario === "ahmed"
+          ? users.map(user => user.id === 1 ? { ...user, firstName: "Ahmed" } : user)
+          : scenario === "omit" ? users.filter(user => user.id !== 1) : users;
+        const slice = limit === 0 ? directory : directory.slice(skip, skip + limit);
 
         response.writeHead(200, { "content-type": "application/json" });
         response.end(JSON.stringify({
           users: slice,
-          total: users.length,
+          total: directory.length,
           skip,
           limit,
         }));

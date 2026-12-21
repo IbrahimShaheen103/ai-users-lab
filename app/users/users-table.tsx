@@ -2,6 +2,7 @@
 
 import { fields, type Field, type Query } from "./query";
 import type { User } from "./get-users";
+import { Favorite, Memberships } from "../saved/controls";
 import { UserDetails } from "./user-details";
 import styles from "./directory.module.css";
 import Link from "next/link";
@@ -45,6 +46,7 @@ export function UsersTable({ users, sort, order, onSort, expanded, toggle }: Use
                 ? <Link href={href}>{user.company}</Link>
                 : user.company || "Not available"}</td>
               <td>
+                <Favorite id={user.id} name={user.name} />
                 <button aria-expanded={open} type="button" onClick={() => toggle(user.id)}>
                   {open ? "Hide details" : "Show details"}
                   <span className="sr-only"> for {user.name || user.email}</span>
@@ -59,7 +61,10 @@ export function UsersTable({ users, sort, order, onSort, expanded, toggle }: Use
                 group?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
                 toggle(user.id);
               }}>
-                <td colSpan={4} className={styles.detailCell}><UserDetails user={user} /></td>
+                <td colSpan={4} className={styles.detailCell}>
+                  <UserDetails user={user} />
+                  <div className="mt-5"><Memberships id={user.id} name={user.name} /></div>
+                </td>
               </tr>
             )}
           </tbody>

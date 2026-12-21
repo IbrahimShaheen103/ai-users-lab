@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Brand } from "./brand";
 import { FooterNav, PrimaryNav } from "./primary-nav";
+import { SavedProvider } from "./saved/provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main id="main-content" tabIndex={-1} className="shell-width flex-1 py-12 sm:py-16">
-          {children}
+          <SavedProvider>{children}</SavedProvider>
         </main>
         <footer className="site-footer">
           <div className="shell-width footer-inner">
