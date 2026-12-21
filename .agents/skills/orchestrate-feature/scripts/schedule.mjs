@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { validate } from './validate.mjs'
+import { budgetState } from './efficiency.mjs'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 const canonical = x=>path.resolve(x.replaceAll('\\','/')).toLowerCase()
@@ -19,6 +20,8 @@ export function schedule({role,active,candidates,done}) {
     if(b.remaining===0 || !c.approved || c.observed!==c.approved || c.head!==b.revision ||
        !['trusted','authenticated','available','bounded','clean','authorized'].every(k=>c[k]===true))
       return {task,state:'paused'}
+    const budget = budgetState(c.budget)
+    if(budget !== 'ready') return {task,state:budget}
     if(busy.length>=3) return {task,state:'queued'}
     busy.push(b)
     return {task,state:'dispatch'}

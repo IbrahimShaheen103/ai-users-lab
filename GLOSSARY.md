@@ -42,3 +42,12 @@ The number of distinct known **Departments** in a **Company**. The **Unassigned*
 
 **Org chart**:
 A view of one **Company** that groups its people by **Department**. The branches show department membership and imply no reporting relationships.
+
+**Saved list**:
+A named collection of users a visitor wants to find again. A user can belong to several saved lists independently.
+
+**Favorites**:
+The permanent, built-in **Saved list**. Favoriting a user adds them to this list alone.
+
+**Unavailable member**:
+A member of a **Saved list** who is absent from the full **Directory** after it loads successfully. A failed request or a search that hides the user does not establish that they are unavailable.
